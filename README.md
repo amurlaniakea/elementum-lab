@@ -18,7 +18,7 @@ Laboratorio didáctico interactivo de la Tabla Periódica IUPAC (118 elementos),
 - Autor / Author / Auteur : **Pedro Sordo Martínez** (`amurlaniakea@gmail.com`)
 - Repositorio / Repository : https://github.com/amurlaniakea/elementum-lab
 - Web / Demo : https://amurlaniakea.github.io/elementum-lab/
-- Ecosistema / Ecosystem : https://amurlaniakea.github.io/orbitae/
+- Ecosistema / Ecosystem : https://amurlaniakea.github.io/orbitae/ | https://amurlaniakea.github.io/phasemap/
 - Blog : https://dev.to/magopredator — **MagoPredator SPAIN**
 - Licencia / License : `AGPL-3.0-or-later`
 

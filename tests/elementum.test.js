@@ -8,9 +8,11 @@ const html = fs.readFileSync("index.html", "utf8");
 const readme = fs.readFileSync("README.md", "utf8");
 
 describe("Elementum Lab integrity", () => {
-  it("includes AGPL-3.0-or-later SPDX and author metadata", () => {
+  it("includes AGPL-3.0-or-later SPDX, author metadata, Orbitae link and screenshot", () => {
     assert.match(html, /SPDX-License-Identifier: AGPL-3\.0-or-later/);
     assert.match(readme, /Pedro Sordo Martínez/);
     assert.match(html, /https:\/\/amurlaniakea\.github\.io\/orbitae\//);
+    assert.match(readme, /assets\/screenshot\.png/);
+    assert.equal(fs.existsSync("assets/screenshot.png"), true);
   });
 });

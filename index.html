@@ -1,0 +1,1869 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!-- Copyright (C) 2026 Pedro Sordo Martínez <amurlaniakea@gmail.com> -->
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ELEMENTUM LAB — Tabla Periódica Interactiva IUPAC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-primary: #0a0a0c;
+      --bg-secondary: #121217;
+      --bg-tertiary: #191922;
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.22);
+      --text-primary: #f4f4f6;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --accent-cyan: #22d3ee;
+      --shadow-glow: 0 8px 32px rgba(0, 0, 0, 0.65);
+
+      --cat-alkali: #ff5555;
+      --cat-alkaline: #ffb86c;
+      --cat-transition: #60a5fa;
+      --cat-post: #34d399;
+      --cat-metalloid: #2dd4bf;
+      --cat-nonmetal: #a3e635;
+      --cat-halogen: #facc15;
+      --cat-noble: #c084fc;
+      --cat-lanthanide: #f472b6;
+      --cat-actinide: #fb7185;
+    }
+
+    html[data-theme="light"] {
+      --bg-primary: #f4f5f8;
+      --bg-secondary: #ffffff;
+      --bg-tertiary: #eaedf3;
+      --border-subtle: rgba(15, 23, 42, 0.1);
+      --border-strong: rgba(15, 23, 42, 0.25);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --shadow-glow: 0 8px 24px rgba(15, 23, 42, 0.08);
+
+      --cat-alkali: #dc2626;
+      --cat-alkaline: #d97706;
+      --cat-transition: #2563eb;
+      --cat-post: #059669;
+      --cat-metalloid: #0d9488;
+      --cat-nonmetal: #4d7c0f;
+      --cat-halogen: #ca8a04;
+      --cat-noble: #7e22ce;
+      --cat-lanthanide: #db2777;
+      --cat-actinide: #e11d48;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      overflow-x: hidden;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    header {
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 1rem 1.5rem;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .header-inner {
+      max-width: 1680px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand-box {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(34, 211, 238, 0.16);
+      border: 1px solid var(--accent-cyan);
+      display: grid;
+      place-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--accent-cyan);
+    }
+
+    h1 {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+
+    .subtitle {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+
+    .motto {
+      font-size: 0.74rem;
+      color: var(--accent-cyan);
+      font-style: italic;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .lang-group, .theme-group {
+      display: inline-flex;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 0.2rem;
+      gap: 0.2rem;
+    }
+
+    .btn-pill {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.4rem 0.68rem;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .btn-pill:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .btn-pill.active {
+      background: var(--accent-cyan);
+      color: #050507;
+    }
+
+    .controls-panel {
+      max-width: 1680px;
+      width: 100%;
+      margin: 1rem auto 0.5rem;
+      padding: 0 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .controls-top-row {
+      display: grid;
+      grid-template-columns: minmax(220px, 1.2fr) minmax(240px, 1.4fr) auto auto;
+      gap: 0.85rem;
+      align-items: center;
+    }
+
+    @media (max-width: 1120px) {
+      .controls-top-row {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .controls-top-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .control-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 0.55rem 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .search-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-primary);
+      font-size: 0.88rem;
+      font-family: inherit;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .temp-control {
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    .temp-label {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .temp-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      font-size: 0.85rem;
+      min-width: 78px;
+      text-align: right;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      min-width: 110px;
+      accent-color: var(--accent-cyan);
+      cursor: pointer;
+    }
+
+    .btn-reset-temp {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      padding: 0.25rem 0.5rem;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .btn-reset-temp:hover {
+      border-color: var(--accent-cyan);
+      color: var(--text-primary);
+    }
+
+    .select-filter {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      border-radius: 12px;
+      padding: 0.6rem 0.8rem;
+      font-size: 0.82rem;
+      font-family: 'JetBrains Mono', monospace;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .category-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+    }
+
+    .cat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.42rem;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      padding: 0.36rem 0.72rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .cat-chip:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+      transform: translateY(-1px);
+    }
+
+    .cat-chip.active {
+      color: var(--text-primary);
+      border-color: var(--chip-color, var(--accent-cyan));
+      background: var(--bg-tertiary);
+    }
+
+    .cat-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--chip-color, var(--accent-cyan));
+    }
+
+    .workspace {
+      max-width: 1680px;
+      width: 100%;
+      margin: 0.5rem auto 2rem;
+      padding: 0 1.5rem;
+      display: grid;
+      grid-template-columns: 1fr 390px;
+      gap: 1.25rem;
+      align-items: start;
+      flex: 1;
+    }
+
+    @media (max-width: 1280px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .table-scroll-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 1rem;
+      box-shadow: var(--shadow-glow);
+    }
+
+    .periodic-grid {
+      display: grid;
+      grid-template-columns: 28px repeat(18, minmax(54px, 1fr));
+      grid-template-rows: 26px repeat(7, minmax(64px, auto)) 16px repeat(2, minmax(64px, auto));
+      gap: 4px;
+      min-width: 1060px;
+    }
+
+    .axis-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      user-select: none;
+    }
+
+    .el-cell {
+      position: relative;
+      border-radius: 8px;
+      padding: 4px 5px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-subtle);
+      border-top: 2px solid var(--el-color);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.14s ease, opacity 0.2s ease, border-color 0.14s ease;
+      user-select: none;
+      min-height: 64px;
+    }
+
+    .el-cell:hover, .el-cell.selected {
+      transform: scale(1.08);
+      z-index: 15;
+      border-color: var(--el-color);
+      background: var(--bg-secondary);
+    }
+
+    .el-cell.dimmed {
+      opacity: 0.18;
+      filter: grayscale(0.75);
+    }
+
+    .el-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.62rem;
+      line-height: 1;
+    }
+
+    .el-z {
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .el-state-badge {
+      font-size: 0.56rem;
+      font-weight: 700;
+      padding: 1px 3px;
+      border-radius: 3px;
+      background: rgba(0, 0, 0, 0.35);
+      color: var(--el-color);
+    }
+
+    html[data-theme="light"] .el-state-badge {
+      background: rgba(15, 23, 42, 0.08);
+    }
+
+    .el-symbol {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--el-color);
+      text-align: center;
+      line-height: 1.1;
+      margin: 2px 0;
+    }
+
+    .el-name {
+      font-size: 0.56rem;
+      color: var(--text-secondary);
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.1;
+    }
+
+    .series-marker {
+      border-radius: 8px;
+      border: 1px dashed var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--text-secondary);
+      padding: 4px;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .series-label {
+      grid-column: 1 / 4;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 0.65rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .inspector-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 1.25rem;
+      box-shadow: var(--shadow-glow);
+      position: sticky;
+      top: 5.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .inspector-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: 0.9rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .inspector-hero {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+    }
+
+    .hero-tile {
+      width: 68px;
+      height: 68px;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-tertiary);
+      border: 2px solid var(--active-color, #22d3ee);
+    }
+
+    .hero-z {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .hero-sym {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--active-color, #22d3ee);
+      line-height: 1.05;
+    }
+
+    .hero-meta h2 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .hero-cat-badge {
+      display: inline-block;
+      margin-top: 0.3rem;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background: var(--bg-tertiary);
+      color: var(--active-color, #22d3ee);
+      border: 1px solid var(--active-color, #22d3ee);
+    }
+
+    .bohr-stage {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .bohr-svg {
+      width: 170px;
+      height: 170px;
+      overflow: visible;
+    }
+
+    .shells-pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.35rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+    }
+
+    .shell-tag {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      padding: 0.18rem 0.45rem;
+      border-radius: 6px;
+      color: var(--text-secondary);
+    }
+
+    .shell-tag strong {
+      color: var(--active-color, var(--accent-cyan));
+    }
+
+    .props-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.55rem;
+    }
+
+    .prop-box {
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 0.55rem 0.7rem;
+    }
+
+    .prop-label {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.18rem;
+    }
+
+    .prop-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .didactic-box {
+      background: var(--bg-tertiary);
+      border-left: 3px solid var(--active-color, #22d3ee);
+      border-radius: 10px;
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      font-size: 0.84rem;
+      line-height: 1.5;
+    }
+
+    .didactic-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--active-color, #22d3ee);
+    }
+
+    .app-highlight {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 0.55rem 0.7rem;
+      font-size: 0.8rem;
+    }
+
+    .epistemology-section {
+      max-width: 1680px;
+      width: 100%;
+      margin: 0 auto 1.5rem;
+      padding: 0 1.5rem;
+    }
+
+    details.epistemo-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 0.85rem 1.1rem;
+    }
+
+    details.epistemo-card summary {
+      cursor: pointer;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent-cyan);
+      user-select: none;
+    }
+
+    .epistemo-content {
+      margin-top: 0.75rem;
+      font-size: 0.82rem;
+      line-height: 1.6;
+      color: var(--text-secondary);
+      display: grid;
+      gap: 0.45rem;
+    }
+
+    footer {
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--border-subtle);
+      padding: 1.1rem 1.5rem;
+      margin-top: auto;
+    }
+
+    .footer-inner {
+      max-width: 1680px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .footer-links a {
+      color: var(--accent-cyan);
+      text-decoration: none;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+    }
+
+    .footer-links a:hover {
+      text-decoration: underline;
+    }
+
+    .signature-link {
+      text-decoration: none;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .sig-mago {
+      color: #22c55e;
+    }
+
+    .sig-spain {
+      color: #ef4444;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand-box">
+        <div class="brand-title-row">
+          <div class="brand-logo" aria-hidden="true">118</div>
+          <h1>ELEMENTUM LAB</h1>
+        </div>
+        <p class="subtitle" id="ui-subtitle">Laboratorio Interactivo de la Tabla Periódica IUPAC</p>
+        <p class="motto">«Tecnósfera al servicio de la Biósfera.» — «La Paz Es El Camino.»</p>
+      </div>
+
+      <div class="header-actions">
+        <div class="lang-group" role="group" aria-label="Selector de idioma">
+          <button type="button" class="btn-pill active" data-lang="es">ES</button>
+          <button type="button" class="btn-pill" data-lang="en">EN</button>
+          <button type="button" class="btn-pill" data-lang="fr">FR</button>
+        </div>
+        <div class="theme-group">
+          <button type="button" class="btn-pill" id="btn-theme" aria-label="Cambiar tema">☀ / ☾</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="controls-panel" aria-label="Controles de exploración y filtrado">
+    <div class="controls-top-row">
+      <div class="control-card">
+        <span class="mono" style="color: var(--accent-cyan);">⌕</span>
+        <input type="search" id="search-input" class="search-input" placeholder="Buscar por Z, símbolo o nombre (ej. 79, Au, Oro)..." />
+      </div>
+
+      <div class="control-card temp-control">
+        <label for="temp-slider" class="temp-label">
+          <span id="ui-temp-label">Temperatura:</span>
+        </label>
+        <input type="range" id="temp-slider" min="0" max="6000" step="1" value="298" />
+        <span class="temp-value" id="temp-display">298 K</span>
+        <button type="button" class="btn-reset-temp" id="btn-reset-temp" title="Restaurar 298 K (25 °C)">STP</button>
+      </div>
+
+      <select id="block-filter" class="select-filter" aria-label="Filtrar por bloque orbital">
+        <option value="all" id="opt-block-all">Bloque: Todos (s, p, d, f)</option>
+        <option value="s">Bloque s</option>
+        <option value="p">Bloque p</option>
+        <option value="d">Bloque d</option>
+        <option value="f">Bloque f</option>
+      </select>
+
+      <select id="state-filter" class="select-filter" aria-label="Filtrar por estado físico">
+        <option value="all" id="opt-state-all">Estado: Todos</option>
+        <option value="solid" id="opt-state-solid">Sólido</option>
+        <option value="liquid" id="opt-state-liquid">Líquido</option>
+        <option value="gas" id="opt-state-gas">Gas</option>
+        <option value="synthetic" id="opt-state-synthetic">Sintético</option>
+      </select>
+    </div>
+
+    <div class="category-bar" id="category-bar" role="group" aria-label="Categorías químicas"></div>
+  </section>
+
+  <main class="workspace">
+    <div class="table-scroll-wrapper">
+      <div class="periodic-grid" id="periodic-grid" role="grid" aria-label="Tabla Periódica de los 118 Elementos IUPAC"></div>
+    </div>
+
+    <aside class="inspector-card" id="inspector-panel" aria-live="polite">
+      <div class="inspector-header">
+        <div class="inspector-hero">
+          <div class="hero-tile" id="hero-tile">
+            <span class="hero-z" id="ins-z">1</span>
+            <span class="hero-sym" id="ins-sym">H</span>
+          </div>
+          <div class="hero-meta">
+            <h2 id="ins-name">Hidrógeno</h2>
+            <span class="hero-cat-badge" id="ins-cat">No metal reactivo</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bohr-stage">
+        <svg class="bohr-svg" id="bohr-svg" viewBox="-100 -100 200 200" aria-label="Diagrama de capas electrónicas de Bohr"></svg>
+        <div class="shells-pill-row" id="ins-shells"></div>
+      </div>
+
+      <div class="props-grid">
+        <div class="prop-box">
+          <div class="prop-label" id="lbl-mass">Masa Atómica (IUPAC)</div>
+          <div class="prop-val" id="ins-mass">1.008 u</div>
+        </div>
+        <div class="prop-box">
+          <div class="prop-label" id="lbl-coords">Período / Grupo / Bloque</div>
+          <div class="prop-val" id="ins-coords">P1 · G1 · s</div>
+        </div>
+        <div class="prop-box" style="grid-column: span 2;">
+          <div class="prop-label" id="lbl-config">Configuración Electrónica</div>
+          <div class="prop-val" id="ins-config">1s¹</div>
+        </div>
+        <div class="prop-box">
+          <div class="prop-label" id="lbl-state">Estado (298 K / Sim.)</div>
+          <div class="prop-val" id="ins-state">Gas / Gas</div>
+        </div>
+        <div class="prop-box">
+          <div class="prop-label" id="lbl-phase">Fusión / Ebullición</div>
+          <div class="prop-val" id="ins-phase">13.99 K / 20.27 K</div>
+        </div>
+        <div class="prop-box">
+          <div class="prop-label" id="lbl-en">Electronegatividad (Pauling)</div>
+          <div class="prop-val" id="ins-en">2.20</div>
+        </div>
+        <div class="prop-box">
+          <div class="prop-label" id="lbl-radius">Radio Atómico</div>
+          <div class="prop-val" id="ins-radius">53 pm</div>
+        </div>
+        <div class="prop-box" style="grid-column: span 2;">
+          <div class="prop-label" id="lbl-ox">Estados de Oxidación Comunes</div>
+          <div class="prop-val" id="ins-ox">-1, +1</div>
+        </div>
+      </div>
+
+      <div class="didactic-box" id="didactic-box">
+        <div class="didactic-title" id="lbl-didactic">Enfoque Didáctico y Valor Real</div>
+        <p id="ins-desc"></p>
+        <div class="app-highlight">
+          <strong id="lbl-app">Aplicación principal:</strong> <span id="ins-app"></span>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <section class="epistemology-section">
+    <details class="epistemo-card">
+      <summary id="lbl-epistemo-summary">Nota Epistemológica y Fuentes Científicas Verificables (IUPAC / CIAAW / NIST)</summary>
+      <div class="epistemo-content" id="epistemo-content">
+        <p>• <strong>Nomenclatura y Coordenadas (IUPAC):</strong> Los 118 elementos (Z=1 a Z=118) siguen las recomendaciones oficiales de la Unión Internacional de Química Pura y Aplicada (<em>IUPAC Red Book</em>, grupos 1–18 y períodos 1–7, con lantánidos 57–71 y actínidos 89–103 en bloque f).</p>
+        <p>• <strong>Masas Atómicas Estándar (CIAAW):</strong> Valores basados en los informes de la Comisión de Abundancias Isotópicas y Pesos Atómicos (CIAAW-IUPAC 2021/2024). Para elementos radiactivos sin isótopos estables se muestra entre corchetes el número másico del isótopo de vida más larga.</p>
+        <p>• <strong>Idealización del Simulador Térmico:</strong> Las transiciones de fase (sólido, líquido, gas) calculadas mediante el deslizador de temperatura (0 K – 6000 K) asumen presión atmosférica estándar (101.325 kPa) y comportamiento macroscópico idealizado. En elementos superpesados sintéticos (Z ≥ 100), los puntos de fusión/ebullición son estimaciones teóricas relativisticas debido a sus vidas medias ultracortas.</p>
+      </div>
+    </details>
+  </section>
+
+  <footer>
+    <div class="footer-inner">
+      <div>
+        <span>© 2026 Pedro Sordo Martínez · </span>
+        <span class="mono">AGPL-3.0-or-later</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://amurlaniakea.github.io/orbitae/" target="_blank" rel="noopener noreferrer" id="lbl-orbitae">Orbitae</a>
+        <a href="https://github.com/amurlaniakea/elementum-lab" target="_blank" rel="noopener noreferrer" id="lbl-github">Código Fuente en GitHub</a>
+        <a href="https://dev.to/magopredator" target="_blank" rel="noopener noreferrer" class="signature-link">
+          <span class="sig-mago">MagoPredator</span> <span class="sig-spain">SPAIN</span>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const I18N = {
+      es: {
+        subtitle: "Laboratorio Interactivo de la Tabla Periódica IUPAC",
+        searchPlaceholder: "Buscar por Z, símbolo o nombre (ej. 79, Au, Oro)...",
+        tempLabel: "Temperatura:",
+        blockAll: "Bloque: Todos (s, p, d, f)",
+        stateAll: "Estado: Todos",
+        solid: "Sólido",
+        liquid: "Líquido",
+        gas: "Gas",
+        synthetic: "Sintético",
+        lanthanidesRow: "Lantánidos (57–71)",
+        actinidesRow: "Actínidos (89–103)",
+        mass: "Masa Atómica (IUPAC)",
+        coords: "Período / Grupo / Bloque",
+        config: "Configuración Electrónica",
+        state: "Estado (298 K / Sim.)",
+        phase: "Fusión / Ebullición",
+        en: "Electronegatividad (Pauling)",
+        radius: "Radio Atómico",
+        ox: "Estados de Oxidación Comunes",
+        didactic: "Enfoque Didáctico y Valor Real",
+        appLabel: "Aplicación principal:",
+        orbitae: "Orbitae",
+        github: "Código Fuente en GitHub",
+        epistemoSummary: "Nota Epistemológica y Fuentes Científicas Verificables (IUPAC / CIAAW / NIST)",
+        epistemoHtml: `
+          <p>• <strong>Nomenclatura y Coordenadas (IUPAC):</strong> Los 118 elementos (Z=1 a Z=118) siguen las recomendaciones oficiales de la Unión Internacional de Química Pura y Aplicada (<em>IUPAC Red Book</em>, grupos 1–18 y períodos 1–7, con lantánidos 57–71 y actínidos 89–103 en bloque f).</p>
+          <p>• <strong>Masas Atómicas Estándar (CIAAW):</strong> Valores basados en los informes de la Comisión de Abundancias Isotópicas y Pesos Atómicos (CIAAW-IUPAC 2021/2024). Para elementos radiactivos sin isótopos estables se muestra entre corchetes el número másico del isótopo de vida más larga.</p>
+          <p>• <strong>Idealización del Simulador Térmico:</strong> Las transiciones de fase calculadas mediante el deslizador de temperatura (0 K – 6000 K) asumen presión estándar (101.325 kPa). En elementos superpesados sintéticos (Z ≥ 100), los puntos de transición son estimaciones teóricas relativisticas.</p>
+        `,
+        categories: {
+          all: "Todos (118)",
+          alkali: "Metales alcalinos",
+          alkaline: "Alcalinotérreos",
+          transition: "Metales de transición",
+          post: "Metales bloque p",
+          metalloid: "Metaloides",
+          nonmetal: "No metales reactivos",
+          halogen: "Halógenos",
+          noble: "Gases nobles",
+          lanthanide: "Lantánidos",
+          actinide: "Actínidos"
+        },
+        stateShort: { solid: "S", liquid: "L", gas: "G", synthetic: "Syn" }
+      },
+      en: {
+        subtitle: "Interactive IUPAC Periodic Table Laboratory",
+        searchPlaceholder: "Search by Z, symbol, or name (g. 79, Au, Gold)...",
+        tempLabel: "Temperature:",
+        blockAll: "Block: All (s, p, d, f)",
+        stateAll: "State: All",
+        solid: "Solid",
+        liquid: "Liquid",
+        gas: "Gas",
+        synthetic: "Synthetic",
+        lanthanidesRow: "Lanthanides (57–71)",
+        actinidesRow: "Actinides (89–103)",
+        mass: "Atomic Mass (IUPAC)",
+        coords: "Period / Group / Block",
+        config: "Electron Configuration",
+        state: "State (298 K / Sim.)",
+        phase: "Melting / Boiling",
+        en: "Electronegativity (Pauling)",
+        radius: "Atomic Radius",
+        ox: "Common Oxidation States",
+        didactic: "Didactic Approach & Real-World Value",
+        appLabel: "Primary application:",
+        orbitae: "Orbitae",
+        github: "Source Code on GitHub",
+        epistemoSummary: "Epistemological Note & Verifiable Scientific Sources (IUPAC / CIAAW / NIST)",
+        epistemoHtml: `
+          <p>• <strong>Nomenclature & Coordinates (IUPAC):</strong> All 118 elements (Z=1 to Z=118) strictly adhere to the International Union of Pure and Applied Chemistry (<em>IUPAC Red Book</em>, groups 1–18, periods 1–7, with lanthanides 57–71 and actinides 89–103 in the f-block).</p>
+          <p>• <strong>Standard Atomic Weights (CIAAW):</strong> Values sourced from the Commission on Isotopic Abundances and Atomic Weights (CIAAW-IUPAC 2021/2024). Radioactive elements without stable nuclides display the mass number of the longest-lived isotope in brackets.</p>
+          <p>• <strong>Thermal Simulator Idealization:</strong> Phase transitions calculated via the temperature slider (0 K – 6000 K) assume standard pressure (101.325 kPa). For synthetic superheavy elements (Z ≥ 100), transition points represent relativistic theoretical estimates.</p>
+        `,
+        categories: {
+          all: "All (118)",
+          alkali: "Alkali metals",
+          alkaline: "Alkaline earth metals",
+          transition: "Transition metals",
+          post: "Post-transition metals",
+          metalloid: "Metalloids",
+          nonmetal: "Reactive nonmetals",
+          halogen: "Halogens",
+          noble: "Noble gases",
+          lanthanide: "Lanthanides",
+          actinide: "Actinides"
+        },
+        stateShort: { solid: "S", liquid: "L", gas: "G", synthetic: "Syn" }
+      },
+      fr: {
+        subtitle: "Laboratoire Interactif du Tableau Périodique UICPA",
+        searchPlaceholder: "Rechercher par Z, symbole ou nom (ex. 79, Au, Or)...",
+        tempLabel: "Température :",
+        blockAll: "Bloc : Tous (s, p, d, f)",
+        stateAll: "État : Tous",
+        solid: "Solide",
+        liquid: "Liquide",
+        gas: "Gaz",
+        synthetic: "Synthétique",
+        lanthanidesRow: "Lanthanides (57–71)",
+        actinidesRow: "Actinides (89–103)",
+        mass: "Masse Atomique (UICPA)",
+        coords: "Période / Groupe / Bloc",
+        config: "Configuration Électronique",
+        state: "État (298 K / Sim.)",
+        phase: "Fusion / Ébullition",
+        en: "Électronégativité (Pauling)",
+        radius: "Rayon Atomique",
+        ox: "États d'Oxydation Courants",
+        didactic: "Approche Didactique et Valeur Réelle",
+        appLabel: "Application principale :",
+        orbitae: "Orbitae",
+        github: "Code Source sur GitHub",
+        epistemoSummary: "Note Épistémologique et Sources Scientifiques Vérifiables (UICPA / CIAAW / NIST)",
+        epistemoHtml: `
+          <p>• <strong>Nomenclature et Coordonnées (UICPA) :</strong> Les 118 éléments (Z=1 à Z=118) suivent les règles de l'Union Internationale de Chimie Pure et Appliquée (<em>Livre Rouge UICPA</em>, groupes 1–18, périodes 1–7, lanthanides 57–71 et actinides 89–103 dans le bloc f).</p>
+          <p>• <strong>Masses Atomiques Standard (CIAAW) :</strong> Données issues de la Commission des abondances isotopiques et des poids atomiques (CIAAW-UICPA 2021/2024). Les éléments radioactifs sans isotope stable affichent entre crochets le nombre de masse de l'isotope à plus longue demi-vie.</p>
+          <p>• <strong>Idéalisation du Simulateur Thermique :</strong> Les transitions de phase calculées par le curseur de température (0 K – 6000 K) supposent une pression standard (101,325 kPa). Pour les éléments superlourds synthétiques (Z ≥ 100), les points de transition sont des estimations théoriques relativistes.</p>
+        `,
+        categories: {
+          all: "Tous (118)",
+          alkali: "Métaux alcalins",
+          alkaline: "Alcalino-terreux",
+          transition: "Métaux de transition",
+          post: "Métaux pauvres",
+          metalloid: "Métalloïdes",
+          nonmetal: "Non-métaux réactifs",
+          halogen: "Halogènes",
+          noble: "Gaz nobles",
+          lanthanide: "Lanthanides",
+          actinide: "Actinides"
+        },
+        stateShort: { solid: "S", liquid: "L", gas: "G", synthetic: "Syn" }
+      }
+    };
+
+    const CATEGORY_COLORS = {
+      alkali: "var(--cat-alkali)",
+      alkaline: "var(--cat-alkaline)",
+      transition: "var(--cat-transition)",
+      post: "var(--cat-post)",
+      metalloid: "var(--cat-metalloid)",
+      nonmetal: "var(--cat-nonmetal)",
+      halogen: "var(--cat-halogen)",
+      noble: "var(--cat-noble)",
+      lanthanide: "var(--cat-lanthanide)",
+      actinide: "var(--cat-actinide)"
+    };
+
+    const RAW_ELEMENTS = [
+      [1,"H",1,1,"s","nonmetal","1.008",[1],"1s¹","gas",13.99,20.27,2.20,53,"-1, +1",
+        ["Hidrógeno","Hydrogen","Hydrogène"],
+        ["El elemento más ligero y abundante del universo (~75% de la materia bariónica). Alimenta la fusión nuclear de las estrellas.","The lightest and most abundant element in the universe (~75% of baryonic matter), powering stellar fusion.","L'élément le plus léger et le plus abondant de l'univers (~75 % de la matière baryonique), moteur des étoiles."],
+        ["Pilas de combustible limpio, síntesis de amoníaco (fertilizantes) y propulsión aeroespacial.","Clean hydrogen fuel cells, ammonia synthesis for fertilizers, and rocket propellant.","Piles à combustible propre, synthèse d'ammoniac et propulsion spatiale."]],
+      [2,"He",1,18,"s","noble","4.0026",[2],"1s²","gas",0.95,4.22,null,31,"0",
+        ["Helio","Helium","Hélium"],
+        ["Gas noble ultracriogénico con el punto de ebullición más bajo de todos los elementos; permanece líquido incluso cerca del cero absoluto.","Ultracold noble gas with the lowest boiling point of all elements; remains liquid down to absolute zero at ambient pressure.","Gaz noble cryogénique au point d'ébullition le plus bas de tous les éléments."],
+        ["Refrigeración de imanes superconductores en resonancia magnética (MRI) y dirigibles.","Cooling superconducting magnets in MRI scanners and lifting balloons.","Refroidissement des aimants supraconducteurs d'IRM et ballons dirigeables."]],
+      [3,"Li",2,1,"s","alkali","6.94",[2,1],"[He] 2s¹","solid",453.65,1603,0.98,167,"+1",
+        ["Litio","Lithium","Lithium"],
+        ["El metal sólido menos denso (flota en aceite) y con mayor potencial electroquímico estándar.","The least dense solid metal (floats on oil) with the highest standard electrochemical potential.","Le métal solide le moins dense, doté du potentiel électrochimique le plus élevé."],
+        ["Baterías recargables de iones de litio para vehículos eléctricos y electrónica portátil.","Rechargeable lithium-ion batteries for EVs and portable electronics.","Batteries lithium-ion rechargeables pour véhicules électriques et appareils mobiles."]],
+      [4,"Be",2,2,"s","alkaline","9.0122",[2,2],"[He] 2s²","solid",1560,2742,1.57,112,"+2",
+        ["Berilio","Beryllium","Béryllium"],
+        ["Metal alcalinotérreo ligero, extremadamente rígido y transparente a los rayos X.","Lightweight alkaline earth metal, extraordinarily stiff and transparent to X-rays.","Métal alcalino-terreux léger, très rigide et transparent aux rayons X."],
+        ["Espejos del telescopio espacial James Webb, ventanas de tubos de rayos X y aleaciones aeroespaciales.","Mirrors of the James Webb Space Telescope, X-ray tube windows, and aerospace alloys.","Miroirs du télescope spatial James Webb et fenêtres à rayons X."]],
+      [5,"B",2,13,"p","metalloid","10.81",[2,3],"[He] 2s² 2p¹","solid",2349,4200,2.04,87,"+3",
+        ["Boro","Boron","Bore"],
+        ["Metaloide semiconductor de altísima dureza y gran capacidad para absorber neutrones térmicos.","Hard semiconducting metalloid with an exceptional cross-section for absorbing thermal neutrons.","Métalloïde semi-conducteur très dur capable d'absorber les neutrons thermiques."],
+        ["Vidrio de borosilicato resistente al choque térmico (Pyrex), imanes de neodimio y control nuclear.","Thermal-shock-resistant borosilicate glass (Pyrex), neodymium magnets, and nuclear control rods.","Verre borosilicate (Pyrex), aimants néodyme et barres de contrôle nucléaire."]],
+      [6,"C",2,14,"p","nonmetal","12.011",[2,4],"[He] 2s² 2p²","solid",3823,4098,2.55,67,"-4, +2, +4",
+        ["Carbono","Carbon","Carbone"],
+        ["Pilar químico de toda la vida conocida gracias a su capacidad única de formar cadenas y anillos estables.","Chemical backbone of all known life due to its unmatched ability to form stable chains and rings.","Pilier chimique de toute vie connue grâce à sa capacité unique à former des chaînes stables."],
+        ["Química orgánica, biomoléculas, fibra de carbono, grafeno y datación por radiocarbono (¹⁴C).","Organic chemistry, biomolecules, carbon fiber composites, graphene, and ¹⁴C dating.","Chimie organique, biomolécules, fibre de carbone, graphène et datation au ¹⁴C."]],
+      [7,"N",2,15,"p","nonmetal","14.007",[2,5],"[He] 2s² 2p³","gas",63.15,77.36,3.04,56,"-3, +3, +5",
+        ["Nitrógeno","Nitrogen","Azote"],
+        ["Constituye el 78% de la atmósfera terrestre en forma de molécula diatómica (N₂) con un triple enlace muy fuerte.","Makes up 78% of Earth's atmosphere as a tightly triple-bonded diatomic molecule (N₂).","Constitue 78 % de l'atmosphère terrestre sous forme de diazote (N₂) à triple liaison."],
+        ["Síntesis de aminoácidos y ADN, fertilizantes agrícolas y criogenia con nitrógeno líquido.","Amino acids and DNA backbone, agricultural fertilizers, and liquid nitrogen cryogenics.","Acides aminés et ADN, engrais agricoles et cryogénie à l'azote liquide."]],
+      [8,"O",2,16,"p","nonmetal","15.999",[2,6],"[He] 2s² 2p⁴","gas",54.36,90.20,3.44,48,"-2",
+        ["Oxígeno","Oxygen","Oxygène"],
+        ["Tercer elemento más abundante del cosmos y motor de la respiración celular aeróbica en la Tierra.","Third most abundant element in the cosmos and driver of aerobic cellular respiration on Earth.","Troisième élément le plus abondant du cosmos et moteur de la respiration cellulaire."],
+        ["Respiración médica, combustión aeroespacial, siderurgia y capa de ozono (O₃) estratosférica.","Medical oxygen therapy, rocket oxidizer, steelmaking, and the stratospheric ozone (O₃) shield.","Oxygénothérapie médicale, comburant spatial, sidérurgie et couche d'ozone (O₃)."]],
+      [9,"F",2,17,"p","halogen","18.998",[2,7],"[He] 2s² 2p⁵","gas",53.48,85.03,3.98,42,"-1",
+        ["Flúor","Fluorine","Fluor"],
+        ["El elemento más electronegativo y químicamente reactivo de toda la tabla periódica.","The most electronegative and chemically reactive element in the entire periodic table.","L'élément le plus électronégatif et le plus réactif de tout le tableau périodique."],
+        ["Polímeros antiadherentes (PTFE/Teflón), pastas dentales fluoradas y enriquecimiento de uranio (UF₆).","Non-stick fluoropolymers (PTFE/Teflon), fluoride toothpaste, and uranium enrichment (UF₆).","Polymères antiadhésifs (Téflon), dentifrices fluorés et enrichissement de l'uranium."]],
+      [10,"Ne",2,18,"p","noble","20.180",[2,8],"[He] 2s² 2p⁶","gas",24.56,27.07,null,38,"0",
+        ["Neón","Neon","Néon"],
+        ["Gas noble inerte que emite un intenso resplandor rojo-anaranjado al ser excitado eléctricamente.","Inert noble gas that emits a vivid reddish-orange glow when electrically excited.","Gaz noble inerte émettant une vive lueur rouge-orangé sous décharge électrique."],
+        ["Rótulos luminosos de descarga, láseres de helio-neón e indicadores de alto voltaje.","High-voltage luminous discharge signs, helium-neon lasers, and surge arresters.","Enseignes lumineuses à décharge, lasers hélium-néon et indicateurs haute tension."]],
+      [11,"Na",3,1,"s","alkali","22.990",[2,8,1],"[Ne] 3s¹","solid",370.94,1156,0.93,190,"+1",
+        ["Sodio","Sodium","Sodium"],
+        ["Metal alcalino blando que reacciona violentamente con el agua liberando hidrógeno; esencial para el impulso nervioso.","Soft alkali metal reacting vigorously with water; vital ion for nerve impulse transmission.","Métal alcalin mou réagissant vivement avec l'eau ; ion vital pour l'influx nerveux."],
+        ["Cloruro de sodio (sal común), alumbrado público de vapor de sodio y baterías de sodio-ion.","Table salt (NaCl), low-pressure sodium street lamps, and emerging sodium-ion batteries.","Sel de table (NaCl), lampes à vapeur de sodium et batteries sodium-ion."]],
+      [12,"Mg",3,2,"s","alkaline","24.305",[2,8,2],"[Ne] 3s²","solid",923,1363,1.31,145,"+2",
+        ["Magnesio","Magnesium","Magnésium"],
+        ["Metal estructural ultraligero presente en el centro de cada molécula de clorofila en las plantas.","Ultralight structural metal sitting at the heart of every chlorophyll molecule in plants.","Métal structural ultraléger situé au cœur de chaque molécule de chlorophylle."],
+        ["Fotosíntesis biológica, aleaciones ligeras aeronáuticas y pirotecnia de luz blanca intensa.","Biological photosynthesis, lightweight aerospace alloys, and bright white flares.","Photosynthèse biologique, alliages aéronautiques légers et feux d'artifice blancs."]],
+      [13,"Al",3,13,"p","post","26.982",[2,8,3],"[Ne] 3s² 3p¹","solid",933.47,2743,1.61,118,"+3",
+        ["Aluminio","Aluminium","Aluminium"],
+        ["El metal más abundante en la corteza terrestre (~8%), protegido de la corrosión por una capa invisible de alúmina.","Most abundant metal in Earth's crust (~8%), self-passivated against corrosion by an oxide layer.","Métal le plus abondant de la croûte terrestre (~8 %), protégé par une couche d'alumine."],
+        ["Fuselajes de aviones, envases reciclables, cables eléctricos de alta tensión y marcos solares.","Aircraft fuselages, recyclable packaging, high-voltage power lines, and solar frames.","Fuselages d'avions, emballages recyclables, câbles haute tension et cadres solaires."]],
+      [14,"Si",3,14,"p","metalloid","28.085",[2,8,4],"[Ne] 3s² 3p²","solid",1687,3538,1.90,111,"-4, +2, +4",
+        ["Silicio","Silicon","Silicium"],
+        ["Segundo elemento más abundante en la corteza terrestre (silicatos) y base física de la era digital.","Second most abundant element in Earth's crust (silicates) and physical foundation of the digital age.","Deuxième élément le plus abondant de la croûte terrestre et socle de l'ère numérique."],
+        ["Microprocesadores semiconductores, células fotovoltaicas solares, vidrio y siliconas.","Semiconductor microchips, photovoltaic solar cells, glass, and medical silicones.","Microprocesseurs semi-conducteurs, panneaux solaires photovoltaïques, verre et silicones."]],
+      [15,"P",3,15,"p","nonmetal","30.974",[2,8,5],"[Ne] 3s² 3p³","solid",317.3,553.7,2.19,98,"-3, +3, +5",
+        ["Fósforo","Phosphorus","Phosphore"],
+        ["Elemento esencial en la molécula de ATP (moneda energética celular) y en la doble hélice del ADN.","Essential element in ATP (cellular energy currency), cell membranes, and the DNA backbone.","Élément indispensable à l'ATP (énergie cellulaire), aux membranes et à la double hélice d'ADN."],
+        ["Fertilizantes fosfatados, biología celular, detergentes y cerillas de seguridad.","Phosphate fertilizers, cellular bioenergetics, safety matches, and food additives.","Engrais phosphatés, bioénergétique cellulaire et allumettes de sûreté."]],
+      [16,"S",3,16,"p","nonmetal","32.06",[2,8,6],"[Ne] 3s² 3p⁴","solid",388.36,717.8,2.58,88,"-2, +4, +6",
+        ["Azufre","Sulfur","Soufre"],
+        ["No metal amarillo presente en aminoácidos clave (cisteína y metionina) y en emisiones volcánicas.","Yellow nonmetal found in key amino acids (cysteine, methionine) and volcanic fumaroles.","Non-métal jaune présent dans des acides aminés clés (cystéine) et les gaz volcaniques."],
+        ["Producción de ácido sulfúrico industrial, vulcanización del caucho y fungicidas agrícolas.","Industrial sulfuric acid production, rubber vulcanization, and agricultural fungicides.","Production d'acide sulfurique industriel, vulcanisation du caoutchouc et fongicides."]],
+      [17,"Cl",3,17,"p","halogen","35.45",[2,8,7],"[Ne] 3s² 3p⁵","gas",171.6,239.11,3.16,79,"-1, +1, +3, +5, +7",
+        ["Cloro","Chlorine","Chlore"],
+        ["Halógeno amarillo-verdoso altamente oxidante cuyo descubrimiento revolucionó la salud pública.","Yellow-green oxidizing halogen whose use in water sanitation revolutionized public health.","Halogène jaune-vert fortement oxydant ayant révolutionné la potabilisation de l'eau."],
+        ["Potabilización de agua potable, fabricación de PVC y síntesis farmacéutica.","Drinking water disinfection, PVC polymer manufacturing, and pharmaceutical synthesis.","Désinfection de l'eau potable, fabrication de PVC et synthèse pharmaceutique."]],
+      [18,"Ar",3,18,"p","noble","39.95",[2,8,8],"[Ne] 3s² 3p⁶","gas",83.81,87.30,null,71,"0",
+        ["Argón","Argon","Argon"],
+        ["El gas noble más abundante en la atmósfera terrestre (~0.93%), producto de la desintegración del potasio-40.","Most abundant noble gas in Earth's atmosphere (~0.93%), formed by decay of potassium-40.","Gaz noble le plus abondant de l'atmosphère terrestre (~0,93 %), issu du potassium-40."],
+        ["Atmósferas protectoras en soldadura TIG/MIG, ventanas aislantes de doble vidrio y conservación histórica.","Shielding gas in TIG/MIG welding, double-glazed thermal windows, and archive preservation.","Gaz protecteur en soudage TIG/MIG, double vitrage isolant et conservation d'archives."]],
+      [19,"K",4,1,"s","alkali","39.098",[2,8,8,1],"[Ar] 4s¹","solid",336.7,1032,0.82,243,"+1",
+        ["Potasio","Potassium","Potassium"],
+        ["Metal alcalino ligero cuya llama es violeta; su bomba sodio-potasio mantiene el potencial eléctrico celular.","Light alkali metal burning with a lilac flame; the Na⁺/K⁺ pump sustains cellular membrane voltage.","Métal alcalin léger à flamme violette ; la pompe sodium-potassium maintient le potentiel cellulaire."],
+        ["Fertilizantes NPK esenciales para cultivos, equilibrio electrolítico humano y jabones blandos.","Essential NPK agricultural fertilizers, human electrolyte balance, and liquid soaps.","Engrais NPK essentiels aux cultures, équilibre électrolytique humain et savons doux."]],
+      [20,"Ca",4,2,"s","alkaline","40.078",[2,8,8,2],"[Ar] 4s²","solid",1115,1757,1.00,194,"+2",
+        ["Calcio","Calcium","Calcium"],
+        ["Quinto elemento más abundante en la corteza terrestre y en el cuerpo humano; estructura huesos y conchas.","Fifth most abundant element in Earth's crust and human body; builds bones, teeth, and shells.","Cinquième élément le plus abondant de la croûte terrestre ; structure os, dents et coquilles."],
+        ["Cemento Portland y hormigón, mineralización ósea, contracción muscular y señalización celular.","Portland cement and concrete, bone mineralization, muscle contraction, and cell signaling.","Ciment Portland et béton, minéralisation osseuse et contraction musculaire."]],
+      [21,"Sc",4,3,"d","transition","44.956",[2,8,9,2],"[Ar] 3d¹ 4s²","solid",1814,3109,1.36,184,"+3",
+        ["Escandio","Scandium","Scandium"],
+        ["Primer metal de transición; predicho por Mendeléyev en 1871 como 'ekaboro' antes de ser aislado.","First transition metal; predicted by Mendeleev in 1871 as 'ekaboron' prior to its discovery.","Premier métal de transition ; prédit par Mendeleïev en 1871 sous le nom d'ékabore."],
+        ["Aleaciones ultraligeras de aluminio-escandio para cuadros de bicicletas de competición y aviación.","Ultralight aluminum-scandium alloys for aerospace frames and high-end sports gear.","Alliages ultralégers aluminium-scandium pour l'aéronautique et le sport de compétition."]],
+      [22,"Ti",4,4,"d","transition","47.867",[2,8,10,2],"[Ar] 3d² 4s²","solid",1941,3560,1.54,176,"+2, +3, +4",
+        ["Titanio","Titanium","Titane"],
+        ["Combina una relación resistencia-peso excepcional con una biocompatibilidad total y resistencia a la corrosión.","Combines the highest strength-to-density ratio of any metallic element with total biocompatibility.","Allie un rapport résistance/poids exceptionnel à une biocompatibilité totale."],
+        ["Implantes médicos (prótesis de cadera y dentales), ingeniería aeroespacial y pigmento blanco (TiO₂).","Biomedical implants (hip/dental), aerospace engines, and brilliant white TiO₂ pigment.","Implants biomédicaux, moteurs aérospatiaux et pigment blanc éclatant (TiO₂)."]],
+      [23,"V",4,5,"d","transition","50.942",[2,8,11,2],"[Ar] 3d³ 4s²","solid",2183,3680,1.63,171,"+2, +3, +4, +5",
+        ["Vanadio","Vanadium","Vanadium"],
+        ["Metal de transición famoso por formar soluciones acuosas de cuatro colores distintos según su estado de oxidación.","Transition metal famous for forming aqueous ions in four vivid colors depending on oxidation state.","Métal de transition célèbre pour ses solutions aqueuses de quatre couleurs selon son degré d'oxydation."],
+        ["Aceros de alta resistencia para herramientas y ejes, y baterías redox de vanadio a escala de red.","High-strength vanadium-steel alloys for tools/axles and grid-scale vanadium redox flow batteries.","Aciers haute résistance pour outillage et batteries à flux redox au vanadium."]],
+      [24,"Cr",4,6,"d","transition","51.996",[2,8,13,1],"[Ar] 3d⁵ 4s¹","solid",2180,2944,1.66,166,"+2, +3, +6",
+        ["Cromo","Chromium","Chrome"],
+        ["Su nombre deriva del griego 'chroma' (color); da el rojo intenso al rubí y el verde a la esmeralda.","Named from Greek 'chroma' (color); gives rubies their deep red and emeralds their vivid green.","Son nom vient du grec 'chroma' (couleur) ; donne leur couleur aux rubis et aux émeraudes."],
+        ["Acero inoxidable (mínimo 10.5% Cr), recubrimientos cromados anticorrosivos y pigmentos.","Stainless steel (minimum 10.5% Cr), corrosion-resistant chrome plating, and pigments.","Acier inoxydable (minimum 10,5 % Cr), chromage anticorrosion et pigments."]],
+      [25,"Mn",4,7,"d","transition","54.938",[2,8,13,2],"[Ar] 3d⁵ 4s²","solid",1519,2334,1.55,161,"+2, +3, +4, +6, +7",
+        ["Manganeso","Manganese","Manganèse"],
+        ["Cofactor indispensable en el fotosistema II de las plantas para escindir el agua y liberar oxígeno.","Indispensable cofactor in plant photosystem II that splits water molecules to release oxygen.","Cofacteur indispensable du photosystème II des plantes pour libérer l'oxygène de l'eau."],
+        ["Desoxidante y endurecedor esencial en la producción mundial de acero y cátodos de baterías.","Essential deoxidizer and toughener in global steelmaking and Li-ion battery cathodes.","Désoxydant essentiel dans la production mondiale d'acier et cathodes de batteries."]],
+      [26,"Fe",4,8,"d","transition","55.845",[2,8,14,2],"[Ar] 3d⁶ 4s²","solid",1811,3134,1.83,156,"+2, +3",
+        ["Hierro","Iron","Fer"],
+        ["Elemento más abundante de la Tierra en masa (forma su núcleo) y punto final de la fusión estelar exotérmica.","Most abundant element on Earth by mass (forming its core) and endpoint of exothermic stellar fusion.","Élément le plus abondant de la Terre en masse (noyau) et terme de la fusion stellaire exothermique."],
+        ["Fabricación de acero estructural, hemoglobina transportadora de oxígeno y magnetismo industrial.","Structural steel manufacturing, oxygen-carrying hemoglobin in blood, and industrial magnets.","Fabrication d'acier de construction, hémoglobine sanguine et aimants industriels."]],
+      [27,"Co",4,9,"d","transition","58.933",[2,8,15,2],"[Ar] 3d⁷ 4s²","solid",1768,3200,1.88,152,"+2, +3",
+        ["Cobalto","Cobalt","Cobalt"],
+        ["Metal ferromagnético azulado que forma el núcleo de la vitamina B₁₂ (cobalamina), vital para el sistema nervioso.","Bluish ferromagnetic metal forming the core of vitamin B₁₂ (cobalamin), vital for nerve function.","Métal ferromagnétique bleuté au cœur de la vitamine B₁₂, vitale pour le système nerveux."],
+        ["Cátodos de baterías NMC/NCA, superaleaciones para turbinas de avión y pigmento azul cobalto.","NMC/NCA lithium-ion battery cathodes, jet engine superalloys, and cobalt blue glass pigment.","Cathodes de batteries haute densité, superalliages de turbines et pigment bleu cobalt."]],
+      [28,"Ni",4,10,"d","transition","58.693",[2,8,16,2],"[Ar] 3d⁸ 4s²","solid",1728,3003,1.91,149,"+2, +3",
+        ["Níquel","Nickel","Nickel"],
+        ["Metal dúctil y ferromagnético abundante junto al hierro en el núcleo terrestre y en meteoritos metálicos.","Ductile ferromagnetic metal abundant alongside iron in Earth's core and iron meteorites.","Métal ductile et ferromagnétique abondant avec le fer dans le noyau terrestre et les météorites."],
+        ["Aceros inoxidables austeníticos, baterías de vehículos eléctricos, monedas y catalizadores de hidrogenación.","Austenitic stainless steels, EV battery cathodes, coinage alloys, and hydrogenation catalysts.","Aciers inoxydables, batteries de véhicules électriques, pièces de monnaie et catalyseurs."]],
+      [29,"Cu",4,11,"d","transition","63.546",[2,8,18,1],"[Ar] 3d¹⁰ 4s¹","solid",1357.77,2835,1.90,145,"+1, +2",
+        ["Cobre","Copper","Cuivre"],
+        ["Uno de los primeros metales trabajados por la humanidad; posee una conductividad eléctrica y térmica sobresaliente.","One of the first metals worked by humanity; exhibits extraordinary electrical and thermal conductivity.","L'un des premiers métaux travaillés par l'humanité ; conductivité électrique et thermique remarquable."],
+        ["Cableado eléctrico mundial, motores eléctricos, tuberías antimicrobianas y aleaciones (bronce/latón).","Global electrical wiring, electric motors, antimicrobial surfaces, and bronze/brass alloys.","Câblage électrique mondial, moteurs électriques, surfaces antimicrobiennes et bronze."]],
+      [30,"Zn",4,12,"d","transition","65.38",[2,8,18,2],"[Ar] 3d¹⁰ 4s²","solid",692.68,1180,1.65,142,"+2",
+        ["Zinc","Zinc","Zinc"],
+        ["Oligoelemento esencial para más de 300 enzimas humanas y el sistema inmunitario.","Essential trace mineral required by over 300 human enzymes and immune system function.","Oligo-élément essentiel à plus de 300 enzymes humaines et au système immunitaire."],
+        ["Galvanizado anticorrosivo del acero, latón (junto al cobre) y óxido de zinc en protectores solares.","Anti-corrosion galvanization of steel, brass alloys, and zinc oxide in sunscreens.","Galvanisation anticorrosion de l'acier, alliages de laiton et écrans solaires."]],
+      [31,"Ga",4,13,"p","post","69.723",[2,8,18,3],"[Ar] 3d¹⁰ 4s² 4p¹","solid",302.91,2673,1.81,136,"+3",
+        ["Galio","Gallium","Gallium"],
+        ["Metal plateado con un punto de fusión de 29.76 °C: se derrite literalmente en la palma de la mano.","Silvery metal melting at 29.76 °C: it literally melts into a liquid pool in the palm of your hand.","Métal argenté fondant à 29,76 °C : il fond littéralement dans la paume de la main."],
+        ["Semiconductores de arseniuro y nitruro de galio (LED azules/blancos, radares y cargadores rápidos).","Gallium arsenide and gallium nitride semiconductors (blue/white LEDs, radar, fast chargers).","Semi-conducteurs GaAs et GaN (LED bleues/blanches, radars et chargeurs rapides)."]],
+      [32,"Ge",4,14,"p","metalloid","72.630",[2,8,18,4],"[Ar] 3d¹⁰ 4s² 4p²","solid",1211.4,3106,2.01,125,"+2, +4",
+        ["Germanio","Germanium","Germanium"],
+        ["Predicho por Mendeléyev como 'ekasilicio'; permitió fabricar los primeros transistores de estado sólido en 1947.","Predicted by Mendeleev as 'ekasilicon'; enabled the invention of the first solid-state transistor in 1947.","Prédit par Mendeleïev comme 'ékasilicium' ; a permis les premiers transistors en 1947."],
+        ["Núcleos de fibra óptica, lentes ópticas de visión nocturna infrarroja y paneles solares espaciales.","Optical fiber cores, infrared thermal-imaging optics, and multi-junction space solar cells.","Cœurs de fibres optiques, optiques infrarouges et panneaux solaires spatiaux."]],
+      [33,"As",4,15,"p","metalloid","74.922",[2,8,18,5],"[Ar] 3d¹⁰ 4s² 4p³","solid",1090,887,2.18,114,"-3, +3, +5",
+        ["Arsénico","Arsenic","Arsenic"],
+        ["Metaloide famoso históricamente por su toxicidad que sublima directamente a gas a presión atmosférica.","Historically notorious toxic metalloid that sublimates directly from solid to gas at standard pressure.","Métalloïde célèbre pour sa toxicité qui se sublime directement à pression atmosphérique."],
+        ["Dopaje de semiconductores de alta velocidad (GaAs) y diodos láser de comunicaciones.","High-speed semiconductor doping (gallium arsenide) and telecommunications laser diodes.","Dopage de semi-conducteurs haute vitesse (GaAs) et diodes laser de télécommunications."]],
+      [34,"Se",4,16,"p","nonmetal","78.971",[2,8,18,6],"[Ar] 3d¹⁰ 4s² 4p⁴","solid",494,958,2.55,103,"-2, +4, +6",
+        ["Selenio","Selenium","Sélénium"],
+        ["No metal fotoconductor cuya resistencia eléctrica cae drásticamente al recibir luz; micronutriente antioxidante.","Photoconductive nonmetal whose electrical resistance drops sharply under light; essential antioxidant.","Non-métal photoconducteur dont la résistance chute à la lumière ; micronutriment antioxydant."],
+        ["Enzimas antioxidantes (glutatión peroxidasa), células fotovoltaicas CIGS y decoloración de vidrio.","Antioxidant selenoproteins, CIGS thin-film solar cells, and glass decolorizing.","Enzymes antioxydantes, cellules photovoltaïques CIGS et décoloration du verre."]],
+      [35,"Br",4,17,"p","halogen","79.904",[2,8,18,7],"[Ar] 3d¹⁰ 4s² 4p⁵","liquid",265.8,332.0,2.96,94,"-1, +1, +3, +5",
+        ["Bromo","Bromine","Brome"],
+        ["El único elemento no metálico que es líquido a temperatura ambiente, de color pardo rojizo y olor penetrante.","The only nonmetallic element that is liquid at room temperature, fuming with a deep reddish-brown color.","Le seul élément non métallique liquide à température ambiante, de couleur brun-rougeâtre."],
+        ["Retardantes de llama, fluidos de perforación petrolífera y síntesis de compuestos farmacéuticos.","Flame retardants, high-density drilling fluids, and pharmaceutical synthesis.","Retardateurs de flamme, fluides de forage et synthèse de composés pharmaceutiques."]],
+      [36,"Kr",4,18,"p","noble","83.798",[2,8,18,8],"[Ar] 3d¹⁰ 4s² 4p⁶","gas",115.78,119.93,3.00,88,"0, +2",
+        ["Kriptón","Krypton","Krypton"],
+        ["Gas noble cuyo espectro de emisión naranja-rojizo definió el metro estándar internacional entre 1960 y 1983.","Noble gas whose sharp orange-red spectral line defined the international standard meter from 1960 to 1983.","Gaz noble dont une raie spectrale orange-rouge a défini le mètre étalon de 1960 à 1983."],
+        ["Lámparas de flash fotográfico de alta velocidad, ventanas aislantes de triple vidrio y láseres excímeros.","High-speed photographic flash lamps, triple-pane insulating windows, and excimer lasers.","Flashs photographiques haute vitesse, vitrages isolants triple paroi et lasers excimères."]],
+      [37,"Rb",5,1,"s","alkali","85.468",[2,8,18,8,1],"[Kr] 5s¹","solid",312.45,961,0.82,265,"+1",
+        ["Rubidio","Rubidium","Rubidium"],
+        ["Metal alcalino muy reactivo que se inflama espontáneamente en el aire; descubierto mediante espectroscopía.","Highly reactive alkali metal that ignites spontaneously in air; discovered via spectroscopy.","Métal alcalin très réactif s'enflammant spontanément à l'air ; découvert par spectroscopie."],
+        ["Relojes atómicos de alta precisión (GPS y telecomunicaciones) y condensados de Bose-Einstein.","High-precision atomic clocks (GPS/telecom) and Bose-Einstein condensate physics research.","Horloges atomiques de haute précision (GPS) et recherche sur les condensats de Bose-Einstein."]],
+      [38,"Sr",5,2,"s","alkaline","87.62",[2,8,18,8,2],"[Kr] 5s²","solid",1050,1650,0.95,219,"+2",
+        ["Estroncio","Strontium","Strontium"],
+        ["Metal alcalinotérreo que tiñe las llamas de un rojo carmesí intenso; químicamente análogo al calcio.","Alkaline earth metal imparting a brilliant crimson color to flames; chemically similar to calcium.","Métal alcalino-terreux colorant les flammes d'un rouge carmin intense ; analogue au calcium."],
+        ["Fuegos artificiales rojos, relojes atómicos ópticos ultracongelados e imanes de ferrita.","Crimson fireworks, ultra-accurate optical lattice atomic clocks, and ferrite magnets.","Feux d'artifice rouges, horloges atomiques optiques ultra-précises et aimants ferrites."]],
+      [39,"Y",5,3,"d","transition","88.906",[2,8,18,9,2],"[Kr] 4d¹ 5s²","solid",1799,3203,1.22,212,"+3",
+        ["Itrio","Yttrium","Yttrium"],
+        ["Metal de transición plateado hallado en minerales de tierras raras; bautizado por la mina sueca de Ytterby.","Silvery transition metal found in rare-earth ores; named after the Swedish village of Ytterby.","Métal de transition argenté nommé d'après le village suédois d'Ytterby."],
+        ["Láseres Nd:YAG quirúrgicos e industriales, fósforos LED blancos y superconductores YBCO.","Nd:YAG surgical/industrial lasers, white LED phosphors, and YBCO high-temperature superconductors.","Lasers Nd:YAG chirurgicaux, phosphores de LED blanches et supraconducteurs YBCO."]],
+      [40,"Zr",5,4,"d","transition","91.224",[2,8,18,10,2],"[Kr] 4d² 5s²","solid",2128,4650,1.33,206,"+4",
+        ["Circonio","Zirconium","Zirconium"],
+        ["Metal extraordinariamente resistente a la corrosión y casi transparente a los neutrones térmicos.","Extraordinarily corrosion-resistant metal that is nearly transparent to thermal neutrons.","Métal extrêmement résistant à la corrosion et presque transparent aux neutrons thermiques."],
+        ["Revestimiento de combustible en reactores nucleares, implantes dentales de zirconia y cerámica refractaria.","Nuclear reactor fuel cladding, zirconia dental crowns, and refractory ceramics.","Gaines de combustible nucléaire, couronnes dentaires en zircone et céramiques réfractaires."]],
+      [41,"Nb",5,5,"d","transition","92.906",[2,8,18,12,1],"[Kr] 4d⁴ 5s¹","solid",2750,5017,1.6,198,"+3, +5",
+        ["Niobio","Niobium","Niobium"],
+        ["Metal refractario superconductor a temperaturas criogénicas; recibe su nombre de Níobe, hija de Tántalo.","Refractory metal becoming superconducting at cryogenic temperatures; named after Niobe, daughter of Tantalus.","Métal réfractaire supraconducteur à basse température ; nommé d'après Niobé, fille de Tantale."],
+        ["Imanes superconductores del Gran Colisionador de Hadrones (LHC), escáneres MRI y aceros HSLA.","Superconducting magnets in the Large Hadron Collider (LHC), MRI machines, and HSLA structural steels.","Aimants supraconducteurs du LHC (CERN), appareils IRM et aciers haute résistance."]],
+      [42,"Mo",5,6,"d","transition","95.95",[2,8,18,13,1],"[Kr] 4d⁵ 5s¹","solid",2896,4912,2.16,190,"+4, +6",
+        ["Molibdeno","Molybdenum","Molybdène"],
+        ["Metal de punto de fusión altísimo y cofactor enzimático esencial para la fijación biológica del nitrógeno.","High-melting metal and essential enzymatic cofactor enabling biological nitrogen fixation.","Métal à très haut point de fusion et cofacteur enzymatique vital pour la fixation de l'azote."],
+        ["Aceros inoxidables resistentes a cloruros, catalizadores de desulfuración y enzima nitrogenasa.","Chloride-resistant stainless steels, petroleum desulfurization catalysts, and nitrogenase enzymes.","Aciers inoxydables résistants aux chlorures, catalyseurs et enzyme nitrogénase."]],
+      [43,"Tc",5,7,"d","transition","[98]",[2,8,18,13,2],"[Kr] 4d⁵ 5s²","synthetic",2430,4538,1.9,183,"+4, +7",
+        ["Tecnecio","Technetium","Technétium"],
+        ["El elemento más ligero sin isótopos estables y el primero producido artificialmente en un laboratorio (1937).","The lightest element with no stable isotopes and the first artificially synthesized element (1937).","L'élément le plus léger sans isotope stable et le premier produit artificiellement en 1937."],
+        ["Gammagrafías médicas diagnósticas mediante el isótopo metaestable tecnecio-99m (⁹⁹ᵐTc).","Medical diagnostic imaging scans using the metastable radioisotope technetium-99m (⁹⁹ᵐTc).","Imagerie médicale diagnostique (scintigraphie) grâce au technétium-99m (⁹⁹ᵐTc)."]],
+      [44,"Ru",5,8,"d","transition","101.07",[2,8,18,15,1],"[Kr] 4d⁷ 5s¹","solid",2607,4423,2.2,178,"+3, +4, +8",
+        ["Rutenio","Ruthenium","Ruthénium"],
+        ["Metal raro del grupo del platino de gran dureza y versatilidad catalítica en química orgánica.","Rare platinum-group metal prized for hardness and versatile organometallic catalysis.","Métal rare du groupe du platine apprécié pour sa dureté et ses propriétés catalytiques."],
+        ["Contactos eléctricos resistentes al desgaste, discos duros de alta densidad y catálisis química.","Wear-resistant electrical contacts, high-density hard drive platters, and chemical catalysis.","Contacts électriques résistants à l'usure, disques durs et catalyse chimique."]],
+      [45,"Rh",5,9,"d","transition","102.91",[2,8,18,16,1],"[Kr] 4d⁸ 5s¹","solid",2237,3968,2.28,173,"+3",
+        ["Rodio","Rhodium","Rhodium"],
+        ["Metal noble blanco plateado de altísima reflectividad y resistencia química; uno de los más valiosos.","Silvery-white noble metal with extraordinary reflectivity and corrosion resistance.","Métal noble blanc argenté à très haute réflectivité et résistance chimique."],
+        ["Convertidores catalíticos automotrices (reducción de óxidos de nitrógeno NOx) y recubrimiento de joyas.","Automotive catalytic converters (reducing toxic NOx gases) and reflective jewelry plating.","Pots catalytiques automobiles (réduction des NOx) et placage de joaillerie."]],
+      [46,"Pd",5,10,"d","transition","106.42",[2,8,18,18],"[Kr] 4d¹⁰","solid",1828.05,3236,2.20,169,"+2, +4",
+        ["Paladio","Palladium","Palladium"],
+        ["Metal del grupo del platino capaz de absorber hasta 900 veces su propio volumen de gas hidrógeno.","Platinum-group metal capable of absorbing up to 900 times its own volume in hydrogen gas.","Métal du groupe du platine capable d'absorber jusqu'à 900 fois son propre volume d'hydrogène."],
+        ["Catalizadores de automóviles, purificación de hidrógeno ultrapuro y reacciones de acoplamiento cruzado.","Catalytic converters, ultrapure hydrogen purification membranes, and Nobel-winning cross-coupling.","Catalyseurs automobiles, purification d'hydrogène ultra-pur et synthèse organique."]],
+      [47,"Ag",5,11,"d","transition","107.87",[2,8,18,18,1],"[Kr] 4d¹⁰ 5s¹","solid",1234.93,2435,1.93,165,"+1",
+        ["Plata","Silver","Argent"],
+        ["Posee la mayor conductividad eléctrica, conductividad térmica y reflectividad óptica de todos los metales.","Exhibits the highest electrical conductivity, thermal conductivity, and optical reflectivity of any metal.","Possède la plus haute conductivité électrique thermique et réflectivité de tous les métaux."],
+        ["Pasta conductora en células solares fotovoltaicas, electrónica de precisión, espejos y joyería.","Conductive silver paste in solar photovoltaic cells, precision electronics, mirrors, and jewelry.","Pâte conductrice des panneaux solaires, électronique de précision, miroirs et bijouterie."]],
+      [48,"Cd",5,12,"d","transition","112.41",[2,8,18,18,2],"[Kr] 4d¹⁰ 5s²","solid",594.22,1040,1.69,161,"+2",
+        ["Cadmio","Cadmium","Cadmium"],
+        ["Metal blando blanco azulado de bajo punto de fusión y alta sección eficaz de captura de neutrones.","Soft bluish-white metal with a low melting point and strong neutron-capture capability.","Métal mou blanc bleuté à bas point de fusion et forte absorption des neutrons."],
+        ["Paneles solares de película delgada (CdTe), pigmentos y barras de control nuclear.","Thin-film cadmium telluride (CdTe) solar panels, pigments, and nuclear control rods.","Panneaux solaires à couches minces (CdTe), pigments et barres de contrôle nucléaire."]],
+      [49,"In",5,13,"p","post","114.82",[2,8,18,18,3],"[Kr] 4d¹⁰ 5s² 5p¹","solid",429.75,2345,1.78,156,"+3",
+        ["Indio","Indium","Indium"],
+        ["Metal tan blando que puede rayarse con la uña y emite un sonido agudo ('grito del indio') al doblarse.","Metal so soft it can be scratched with a fingernail and emits a high-pitched 'cry' when bent.","Métal si mou qu'il se raye à l'ongle et émet un 'cri' aigu lorsqu'on le plie."],
+        ["Óxido de indio y estaño (ITO) transparente y conductor en pantallas táctiles y paneles OLED/LCD.","Transparent conductive indium tin oxide (ITO) coatings in touchscreens and OLED/LCD displays.","Oxyde d'indium-étain (ITO) transparent et conducteur des écrans tactiles et OLED."]],
+      [50,"Sn",5,14,"p","post","118.71",[2,8,18,18,4],"[Kr] 4d¹⁰ 5s² 5p²","solid",505.08,2875,1.96,145,"+2, +4",
+        ["Estaño","Tin","Étain"],
+        ["Metal maleable conocido desde la Edad del Bronce; posee 10 isótopos estables, más que ningún otro elemento.","Malleable metal known since the Bronze Age; has 10 stable isotopes, the most of any element.","Métal malléable connu depuis l'âge du bronze ; possède 10 isotopes stables, un record."],
+        ["Soldaduras electrónicas libres de plomo, recubrimiento anticorrosivo (hojalata) y bronce.","Lead-free electronic solders, corrosion-resistant tinplate food cans, and bronze alloys.","Soudures électroniques sans plomb, fer-blanc alimentaire anticorrosion et bronze."]],
+      [51,"Sb",5,15,"p","metalloid","121.76",[2,8,18,18,5],"[Kr] 4d¹⁰ 5s² 5p³","solid",903.78,1908,2.05,133,"-3, +3, +5",
+        ["Antimonio","Antimony","Antimoine"],
+        ["Metaloide brillante conocido desde la antigüedad; al igual que el agua, se expande ligeramente al solidificarse.","Lustrous metalloid known since antiquity; like water, it expands slightly upon solidifying.","Métalloïde brillant connu depuis l'Antiquité ; comme l'eau, il se dilate en se solidifiant."],
+        ["Retardantes de llama (trióxido de antimonio), aleaciones endurecidas para baterías y microelectrónica.","Flame retardants (antimony trioxide), hardened lead-acid battery grids, and microelectronics.","Retardateurs de flamme, alliages durcis pour batteries et microélectronique."]],
+      [52,"Te",5,16,"p","metalloid","127.60",[2,8,18,18,6],"[Kr] 4d¹⁰ 5s² 5p⁴","solid",722.66,1261,2.1,123,"-2, +4, +6",
+        ["Telurio","Tellurium","Tellure"],
+        ["Metaloide plateado bautizado en honor a la Tierra (Tellus); químicamente emparentado con el selenio y el azufre.","Silvery metalloid named after Earth (Tellus); chemically related to selenium and sulfur.","Métalloïde argenté nommé d'après la Terre (Tellus) ; apparenté au sélénium et au soufre."],
+        ["Células solares de telururo de cadmio (CdTe), dispositivos termoeléctricos y aleaciones mecanizables.","Cadmium telluride (CdTe) solar modules, thermoelectric coolers, and free-machining alloys.","Modules solaires au tellurure de cadmium (CdTe) et dispositifs thermoélectriques."]],
+      [53,"I",5,17,"p","halogen","126.90",[2,8,18,18,7],"[Kr] 4d¹⁰ 5s² 5p⁵","solid",386.85,457.4,2.66,115,"-1, +1, +5, +7",
+        ["Yodo","Iodine","Iode"],
+        ["Halógeno sólido de brillo violeta oscuro que sublima en vapores púrpura; esencial para las hormonas tiroideas.","Dark-violet lustrous solid halogen that sublimates into purple vapor; essential for thyroid hormones.","Halogène solide violet foncé sublimant en vapeurs pourpres ; essentiel aux hormones thyroïdiennes."],
+        ["Síntesis de tiroxina en la glándula tiroides, antisépticos médicos (povidona yodada) y sal yodada.","Thyroid hormone (thyroxine) synthesis, medical antiseptics (povidone-iodine), and iodized salt.","Synthèse des hormones thyroïdiennes, antiseptiques médicaux et sel iodé."]],
+      [54,"Xe",5,18,"p","noble","131.29",[2,8,18,18,8],"[Kr] 4d¹⁰ 5s² 5p⁶","gas",161.4,165.03,2.6,108,"0, +2, +4, +6",
+        ["Xenón","Xenon","Xénon"],
+        ["Gas noble pesado capaz de formar compuestos químicos estables con flúor y oxígeno; emite luz azul-blanca.","Heavy noble gas capable of forming stable compounds with fluorine and oxygen; emits blue-white light.","Gaz noble lourd capable de former des composés stables ; émet une lumière bleu-blanc."],
+        ["Propulsores iónicos de sondas espaciales, faros de descarga de alta intensidad y anestesia general.","Ion thrusters on deep-space probes, high-intensity discharge lamps, and general anesthesia.","Propulseurs ioniques de sondes spatiales, lampes à décharge et anesthésie générale."]],
+      [55,"Cs",6,1,"s","alkali","132.91",[2,8,18,18,8,1],"[Xe] 6s¹","solid",301.7,944,0.79,298,"+1",
+        ["Cesio","Cesium","Césium"],
+        ["Metal dorado plateado que se funde a 28.5 °C; la transición hiperfina del ¹³³Cs define el segundo internacional.","Silvery-gold metal melting at 28.5 °C; the hyperfine transition of ¹³³Cs defines the SI second.","Métal doré fondant à 28,5 °C ; la transition hyperfine du ¹³³Cs définit la seconde officielle."],
+        ["Relojes atómicos de cesio (patrón mundial del tiempo y navegación GPS) y fluidos de perforación.","Cesium atomic clocks (global timekeeping standard and GPS) and high-density drilling fluids.","Horloges atomiques au césium (étalon mondial du temps et GPS) et fluides de forage."]],
+      [56,"Ba",6,2,"s","alkaline","137.33",[2,8,18,18,8,2],"[Xe] 6s²","solid",1000,2118,0.89,253,"+2",
+        ["Bario","Barium","Baryum"],
+        ["Metal alcalinotérreo denso cuyo sulfato insoluble es opaco a los rayos X e inocuo al ingerirse.","Dense alkaline earth metal whose insoluble sulfate is opaque to X-rays yet safe to ingest.","Métal alcalino-terreux dense dont le sulfate insoluble est opaque aux rayons X et sans danger."],
+        ["Contrastes radiológicos gastrointestinales (sulfato de bario) y fuegos artificiales de color verde.","Gastrointestinal X-ray radiocontrast agents (barium sulfate) and green pyrotechnics.","Produits de contraste radiologique (sulfate de baryum) et feux d'artifice verts."]],
+      [57,"La",6,3,"f","lanthanide","138.91",[2,8,18,18,9,2],"[Xe] 5d¹ 6s²","solid",1193,3737,1.1,195,"+3",
+        ["Lantano","Lanthanum","Lanthane"],
+        ["Encabeza la serie de los lantánidos; su óxido incrementa el índice de refracción del vidrio óptico.","Heads the lanthanide series; its oxide dramatically raises the refractive index of optical glass.","Ouvre la série des lanthanides ; son oxyde augmente l'indice de réfraction du verre optique."],
+        ["Lentes de cámaras y telescopios de alta gama, baterías NiMH híbridas y catalizadores de craqueo.","High-index camera and telescope lenses, hybrid vehicle NiMH batteries, and cracking catalysts.","Lentilles optiques de précision, batteries NiMH de véhicules hybrides et catalyseurs."]],
+      [58,"Ce",6,3,"f","lanthanide","140.12",[2,8,18,19,9,2],"[Xe] 4f¹ 5d¹ 6s²","solid",1068,3716,1.12,185,"+3, +4",
+        ["Cerio","Cerium","Cérium"],
+        ["La tierra rara más abundante en la corteza terrestre; bautizado en honor al planeta enano Ceres.","Most abundant rare-earth element in Earth's crust; named after the dwarf planet Ceres.","Terre rare la plus abondante de la croûte terrestre ; nommée d'après la planète naine Cérès."],
+        ["Convertidores catalíticos automotrices, pulido de precisión de vidrio óptico y piedras de encendedor.","Automotive catalytic converters, precision optical glass polishing, and lighter flints.","Pots catalytiques automobiles, polissage du verre optique et pierres à briquet."]],
+      [59,"Pr",6,3,"f","lanthanide","140.91",[2,8,18,21,8,2],"[Xe] 4f³ 6s²","solid",1208,3403,1.13,247,"+3",
+        ["Praseodimio","Praseodymium","Praséodyme"],
+        ["Lantánido plateado que forma sales de color verde característico y mejora la potencia de imanes permanentes.","Silvery lanthanide forming characteristic green salts and strengthening permanent magnets.","Lanthanide argenté formant des sels verts et renforçant les aimants permanents."],
+        ["Imanes de motores de turbinas eólicas, gafas protectoras de soldadores (didimio) y láseres.","Wind turbine generator magnets, welder protective didymium goggles, and fiber amplifiers.","Aimants d'éoliennes, lunettes de protection de soudeurs et amplificateurs optiques."]],
+      [60,"Nd",6,3,"f","lanthanide","144.24",[2,8,18,22,8,2],"[Xe] 4f⁴ 6s²","solid",1297,3347,1.14,206,"+3",
+        ["Neodimio","Neodymium","Néodyme"],
+        ["Protagonista de los imanes permanentes más potentes disponibles comercialmente (Nd₂Fe₁₄B).","Core ingredient of the strongest commercially available permanent magnets (Nd₂Fe₁₄B).","Ingrédient clé des aimants permanents les plus puissants du marché (Nd₂Fe₁₄B)."],
+        ["Motores de vehículos eléctricos, generadores eólicos, auriculares de alta fidelidad y láseres Nd:YAG.","Electric vehicle traction motors, wind generators, headphones, and Nd:YAG lasers.","Moteurs de véhicules électriques, générateurs éoliens, écouteurs et lasers Nd:YAG."]],
+      [61,"Pm",6,3,"f","lanthanide","[145]",[2,8,18,23,8,2],"[Xe] 4f⁵ 6s²","synthetic",1315,3273,1.13,205,"+3",
+        ["Prometio","Promethium","Prométhium"],
+        ["El único lantánido exclusivamente radiactivo sin isótopos estables en la corteza terrestre.","The only exclusively radioactive lanthanide with no stable isotopes in Earth's crust.","Le seul lanthanide exclusivement radioactif sans isotope stable dans la croûte terrestre."],
+        ["Baterías nucleares en miniatura (betavoltaicas) para sondas espaciales y marcapasos especializados.","Miniature nuclear betavoltaic batteries for space probes and specialized pacemakers.","Batteries nucléaires miniatures pour sondes spatiales et stimulateurs cardiaques."]],
+      [62,"Sm",6,3,"f","lanthanide","150.36",[2,8,18,24,8,2],"[Xe] 4f⁶ 6s²","solid",1345,2173,1.17,238,"+2, +3",
+        ["Samario","Samarium","Samarium"],
+        ["Lantánido cuyos imanes de samario-cobalto resisten temperaturas extremas sin desmagnetizarse.","Lanthanide whose samarium-cobalt magnets withstand extreme heat without demagnetizing.","Lanthanide dont les aimants samarium-cobalt résistent à des températures extrêmes."],
+        ["Imanes de alta temperatura en motores aeroespaciales, barras de control nuclear y radioterapia.","High-temperature aerospace magnets, nuclear reactor control rods, and targeted radiotherapy.","Aimants haute température en aérospatiale, barres de contrôle nucléaire et radiothérapie."]],
+      [63,"Eu",6,3,"f","lanthanide","151.96",[2,8,18,25,8,2],"[Xe] 4f⁷ 6s²","solid",1099,1802,1.2,231,"+2, +3",
+        ["Europio","Europium","Europium"],
+        ["El más reactivo de los lantánidos; sus iones emiten luminiscencia roja y azul de altísima pureza.","The most reactive of the lanthanides; its ions emit extraordinarily pure red and blue luminescence.","Le plus réactif des lanthanides ; ses ions émettent une luminescence rouge et bleue très pure."],
+        ["Marcas de seguridad fluorescentes en billetes de euro, fósforos LED y pantallas.","Anti-counterfeiting fluorescent security ink in Euro banknotes, LED phosphors, and displays.","Encres fluorescentes anti-contrefaçon des billets en euros et phosphores LED."]],
+      [64,"Gd",6,3,"f","lanthanide","157.25",[2,8,18,25,9,2],"[Xe] 4f⁷ 5d¹ 6s²","solid",1585,3273,1.2,233,"+3",
+        ["Gadolinio","Gadolinium","Gadolinium"],
+        ["Posee siete electrones desapareados en su subcapa 4f, otorgándole propiedades paramagnéticas excepcionales.","Has seven unpaired electrons in its 4f subshell, conferring exceptional paramagnetic properties.","Possède sept électrons célibataires 4f, lui conférant un paramagnétisme exceptionnel."],
+        ["Agentes de contraste intravenoso en resonancia magnética médica (MRI) y blindaje de neutrones.","Intravenous MRI contrast agents in medical imaging and thermal neutron shielding.","Agents de contraste intraveineux pour l'imagerie IRM et blindage neutronique."]],
+      [65,"Tb",6,3,"f","lanthanide","158.93",[2,8,18,27,8,2],"[Xe] 4f⁹ 6s²","solid",1629,3396,1.2,225,"+3, +4",
+        ["Terbio","Terbium","Terbium"],
+        ["Lantánido plateado que emite una intensa fluorescencia verde y forma aleaciones magnetoestrictivas.","Silvery lanthanide emitting bright green fluorescence and forming giant magnetostrictive alloys.","Lanthanide argenté émettant une fluorescence verte vive et formant des alliages magnétostrictifs."],
+        ["Fósforos verdes en iluminación eficiente y pantallas, y actuadores acústicos Terfenol-D.","Green phosphors in energy-efficient lighting/displays and Terfenol-D acoustic actuators.","Phosphores verts dans l'éclairage et les écrans, et actionneurs magnétostrictifs."]],
+      [66,"Dy",6,3,"f","lanthanide","162.50",[2,8,18,28,8,2],"[Xe] 4f¹⁰ 6s²","solid",1680,2840,1.22,228,"+3",
+        ["Disprosio","Dysprosium","Dysprosium"],
+        ["Su nombre griego significa 'difícil de obtener'; posee una de las mayores susceptibilidades magnéticas.","Name derives from Greek for 'hard to get'; exhibits one of the highest magnetic strengths.","Son nom grec signifie 'difficile à obtenir' ; possède l'une des plus fortes aimantations."],
+        ["Aditivo crítico en imanes de neodimio para evitar desmagnetización en motores eléctricos calientes.","Critical additive in neodymium magnets to prevent demagnetization in hot EV motors.","Additif critique des aimants néodyme pour résister à la chaleur des moteurs électriques."]],
+      [67,"Ho",6,3,"f","lanthanide","164.93",[2,8,18,29,8,2],"[Xe] 4f¹¹ 6s²","solid",1734,2873,1.23,226,"+3",
+        ["Holmio","Holmium","Holmium"],
+        ["Posee el mayor momento magnético atómico de cualquier elemento natural conocido.","Possesses the highest atomic magnetic moment of any naturally occurring element.","Possède le moment magnétique atomique le plus élevé de tous les éléments naturels."],
+        ["Concentradores de flujo magnético ultrapotentes y láseres médicos de holmio para cirugía urológica.","Ultrastrong magnetic flux concentrators and medical holmium lasers for minimally invasive surgery.","Concentrateurs de flux magnétique et lasers médicaux holmium en chirurgie."]],
+      [68,"Er",6,3,"f","lanthanide","167.26",[2,8,18,30,8,2],"[Xe] 4f¹² 6s²","solid",1802,3141,1.24,226,"+3",
+        ["Erbio","Erbium","Erbium"],
+        ["Lantánido plateado cuyos iones trivalentes tienen un color rosa suave y amplifican señales ópticas.","Silvery lanthanide whose trivalent ions are pastel pink and amplify optical telecom signals.","Lanthanide argenté dont les ions roses amplifient les signaux optiques de télécommunication."],
+        ["Amplificadores de fibra óptica dopada con erbio (EDFA) que hacen posible Internet intercontinental.","Erbium-doped fiber amplifiers (EDFAs) powering intercontinental fiber-optic internet cables.","Amplificateurs à fibre dopée à l'erbium (EDFA) au cœur du réseau Internet mondial."]],
+      [69,"Tm",6,3,"f","lanthanide","168.93",[2,8,18,31,8,2],"[Xe] 4f¹³ 6s²","solid",1818,2223,1.25,222,"+3",
+        ["Tulio","Thulium","Thulium"],
+        ["El segundo lantánido estable más escaso en la naturaleza; bautizado por la mítica isla norteña de Thule.","Second least abundant stable lanthanide in nature; named after the mythical northern land of Thule.","Deuxième lanthanide stable le plus rare ; nommé d'après la terre mythique de Thulé."],
+        ["Equipos portátiles de rayos X médicos alimentados por isótopos y láseres quirúrgicos de tulio.","Portable isotope-powered medical X-ray units and precision surgical thulium lasers.","Appareils portables de radiographie médicale et lasers chirurgicaux au thulium."]],
+      [70,"Yb",6,3,"f","lanthanide","173.05",[2,8,18,32,8,2],"[Xe] 4f¹⁴ 6s²","solid",1097,1469,1.1,222,"+2, +3",
+        ["Iterbio","Ytterbium","Ytterbium"],
+        ["Último elemento de la subcapa 4f completa; cuarto elemento bautizado en honor a la localidad sueca Ytterby.","Completes the 4f subshell; fourth element named after the Swedish mining town of Ytterby.","Complète la sous-couche 4f ; quatrième élément nommé d'après le village suédois d'Ytterby."],
+        ["Relojes atómicos ópticos de altísima estabilidad, láseres industriales de fibra y sismología.","Ultra-stable optical lattice atomic clocks, high-power industrial fiber lasers, and strain gauges.","Horloges atomiques optiques ultra-stables et lasers à fibre industriels haute puissance."]],
+      [71,"Lu",6,3,"d","lanthanide","174.97",[2,8,18,32,9,2],"[Xe] 4f¹⁴ 5d¹ 6s²","solid",1925,3675,1.27,217,"+3",
+        ["Lutecio","Lutetium","Lutécium"],
+        ["El lantánido más pesado, denso y duro; su nombre honra a Lutecia, antiguo nombre romano de París.","The heaviest, densest, and hardest lanthanide; named after Lutetia, the ancient Roman name for Paris.","Le lanthanide le plus lourd, le plus dense et le plus dur ; nommé d'après Lutèce (Paris)."],
+        ["Detectores de tomografía por emisión de positrones (PET), terapia tumoral con ¹⁷⁷Lu y datación geológica.","Positron emission tomography (PET) scintillation detectors, ¹⁷⁷Lu cancer therapy, and age dating.","Détecteurs de tomographie TEP (PET), thérapie anticancéreuse au ¹⁷⁷Lu et datation."]],
+      [72,"Hf",6,4,"d","transition","178.49",[2,8,18,32,10,2],"[Xe] 4f¹⁴ 5d² 6s²","solid",2506,4876,1.3,208,"+4",
+        ["Hafnio","Hafnium","Hafnium"],
+        ["Químicamente casi idéntico al circonio, pero con una enorme capacidad opuesta: absorbe neutrones con avidez.","Chemically nearly identical to zirconium, yet with the exact opposite nuclear trait: avidly absorbs neutrons.","Presque identique au zirconium en chimie, mais absorbe avidement les neutrons."],
+        ["Dieléctricos de puerta 'high-k' en microprocesadores modernos y barras de control de submarinos nucleares.","High-k gate dielectrics in modern computer processors and nuclear submarine control rods.","Diélectriques high-k des microprocesseurs modernes et barres de contrôle nucléaire."]],
+      [73,"Ta",6,5,"d","transition","180.95",[2,8,18,32,11,2],"[Xe] 4f¹⁴ 5d³ 6s²","solid",3290,5731,1.5,200,"+5",
+        ["Tántalo","Tantalum","Tantale"],
+        ["Metal azul-grisáceo extremadamente resistente a los ácidos y completamente inerte en tejidos humanos.","Blue-gray metal extraordinarily resistant to strong acids and completely inert in human tissue.","Métal gris-bleuté extrêmement résistant aux acides forts et totalement inerte dans le corps humain."],
+        ["Condensadores electrónicos compactos en smartphones, placas quirúrgicas y superaleaciones de turbinas.","Compact electronic capacitors in smartphones, surgical bone plates, and jet engine alloys.","Condensateurs miniatures des smartphones, plaques chirurgicales et superalliages."]],
+      [74,"W",6,6,"d","transition","183.84",[2,8,18,32,12,2],"[Xe] 4f¹⁴ 5d⁴ 6s²","solid",3695,6203,2.36,193,"+4, +6",
+        ["Wolframio (Tungsteno)","Tungsten","Tungstène"],
+        ["Posee el punto de fusión más alto de todos los metales puros (3695 K / 3422 °C) y una densidad altísima.","Holds the highest melting point of all pure metals (3695 K / 3422 °C) and exceptional density.","Possède le point de fusion le plus élevé de tous les métaux purs (3695 K / 3422 °C)."],
+        ["Filamentos incandescentes, herramientas de corte de carburo de tungsteno y blindajes contra radiación.","Incandescent filaments, ultra-hard tungsten carbide cutting tools, and radiation shielding.","Filaments incandescents, outils de coupe en carbure de tungstène et blindages antiradiations."]],
+      [75,"Re",6,7,"d","transition","186.21",[2,8,18,32,13,2],"[Xe] 4f¹⁴ 5d⁵ 6s²","solid",3459,5869,1.9,188,"+4, +6, +7",
+        ["Renio","Rhenium","Rhénium"],
+        ["Uno de los elementos estables más raros de la corteza terrestre; tercer punto de fusión más alto.","One of the rarest stable elements in Earth's crust, boasting the third-highest melting point.","L'un des éléments stables les plus rares de la croûte terrestre ; troisième point de fusion."],
+        ["Superaleaciones monocristalinas para álabes de turbinas de aviación y catalizadores de alto octanaje.","Single-crystal superalloys for jet engine turbine blades and high-octane fuel catalysts.","Superalliages monocristallins pour aubes de turbines d'avion et catalyseurs."]],
+      [76,"Os",6,8,"d","transition","190.23",[2,8,18,32,14,2],"[Xe] 4f¹⁴ 5d⁶ 6s²","solid",3306,5285,2.2,185,"+3, +4, +8",
+        ["Osmio","Osmium","Osmium"],
+        ["El elemento natural más denso conocido (22.59 g/cm³), más del doble de denso que el plomo.","The densest naturally occurring element (22.59 g/cm³), more than twice as dense as lead.","L'élément naturel le plus dense connu (22,59 g/cm³), plus de deux fois plus dense que le plomb."],
+        ["Puntas de plumas estilográficas de lujo, contactos eléctricos extremos y tinción en microscopía.","Fountain pen nib tips, ultra-durable electrical contacts, and electron microscopy staining.","Pointes de stylos-plumes de luxe, contacts électriques durables et microscopie."]],
+      [77,"Ir",6,9,"d","transition","192.22",[2,8,18,32,15,2],"[Xe] 4f¹⁴ 5d⁷ 6s²","solid",2719,4403,2.2,180,"+3, +4",
+        ["Iridio","Iridium","Iridium"],
+        ["El metal más resistente a la corrosión conocida; su anomalía geológica reveló el impacto del asteroide K-Pg.","Most corrosion-resistant metal known; its geological spike revealed the dinosaur-killing asteroid impact.","Métal le plus résistant à la corrosion ; son pic géologique a révélé l'astéroïde de la fin du Crétacé."],
+        ["Bujías aeroespaciales de larga duración, crisoles de alta temperatura y electrolizadores de hidrógeno.","Long-life aerospace spark plugs, high-temperature crucibles, and PEM hydrogen electrolyzers.","Bougies aérospatiales longue durée, creusets haute température et électrolyseurs."]],
+      [78,"Pt",6,10,"d","transition","195.08",[2,8,18,32,17,1],"[Xe] 4f¹⁴ 5d⁹ 6s¹","solid",2041.4,4098,2.28,177,"+2, +4",
+        ["Platino","Platinum","Platine"],
+        ["Metal noble denso y maleable con actividad catalítica extraordinaria y total inercia química.","Dense, malleable noble metal prized for extraordinary catalytic activity and chemical inertness.","Métal noble dense et malléable prisé pour son activité catalytique et son inertie chimique."],
+        ["Catalizadores automotrices, pilas de combustible de hidrógeno, quimioterapia (cisplatino) y joyería.","Catalytic converters, hydrogen fuel cell electrodes, cisplatin chemotherapy, and fine jewelry.","Pots catalytiques, piles à combustible hydrogène, chimiothérapie (cisplatine) et joaillerie."]],
+      [79,"Au",6,11,"d","transition","196.97",[2,8,18,32,18,1],"[Xe] 4f¹⁴ 5d¹⁰ 6s¹","solid",1337.33,3243,2.54,174,"+1, +3",
+        ["Oro","Gold","Or"],
+        ["Metal noble incorruptible cuyo color amarillo se debe a efectos cuánticos relativistas en sus electrones.","Incorruptible noble metal whose warm yellow luster arises from relativistic quantum effects on electrons.","Métal noble incorruptible dont l'éclat jaune provient d'effets quantiques relativistes."],
+        ["Microconectores electrónicos libres de corrosión, escudos térmicos espaciales, reserva financiera y joyería.","Corrosion-free microelectronic connectors, spacecraft thermal shielding, monetary reserves, and jewelry.","Connecteurs microélectroniques anticorrosion, boucliers thermiques spatiaux et joaillerie."]],
+      [80,"Hg",6,12,"d","transition","200.59",[2,8,18,32,18,2],"[Xe] 4f¹⁴ 5d¹⁰ 6s²","liquid",234.32,629.88,2.00,171,"+1, +2",
+        ["Mercurio","Mercury","Mercure"],
+        ["El único metal que permanece líquido a temperatura ambiente debido a la contracción relativista de su capa 6s.","The only metal that is liquid at standard room temperature due to relativistic contraction of its 6s shell.","Le seul métal liquide à température ambiante en raison d'effets relativistes sur sa couche 6s."],
+        ["Lámparas fluorescentes de vapor de mercurio, barómetros científicos históricos e investigación física.","Fluorescent vapor lamps, historical scientific barometers, and low-temperature physics research.","Lampes fluorescentes à vapeur de mercure, baromètres scientifiques historiques et physique."]],
+      [81,"Tl",6,13,"p","post","204.38",[2,8,18,32,18,3],"[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p¹","solid",577,1746,1.62,156,"+1, +3",
+        ["Talio","Thallium","Thallium"],
+        ["Metal blando grisáceo que se oxida rápidamente en el aire; descubierto mediante una línea espectral verde brillante.","Soft gray metal tarnishing rapidly in air; discovered via a bright green spectral emission line.","Métal gris mou ternissant vite à l'air ; découvert grâce à une raie spectrale verte brillante."],
+        ["Gammagrafía cardíaca (talio-201), cristales ópticos infrarrojos y superconductores de alta temperatura.","Cardiac stress imaging (thallium-201), infrared optical crystals, and high-Tc superconductors.","Scintigraphie cardiaque (thallium-201), cristaux optiques infrarouges et supraconducteurs."]],
+      [82,"Pb",6,14,"p","post","207.2",[2,8,18,32,18,4],"[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p²","solid",600.61,2022,2.33,154,"+2, +4",
+        ["Plomo","Lead","Plomb"],
+        ["Metal pesado blando y maleable que constituye el destino estable final de tres cadenas de desintegración radiactiva.","Dense, soft metal forming the stable end-product of three natural radioactive decay chains.","Métal lourd mou et malléable constituant le terme stable de trois chaînes de désintégration radioactive."],
+        ["Baterías de plomo-ácido automotrices, blindaje contra rayos X y radiación gamma, y lastres.","Automotive lead-acid batteries, X-ray and gamma radiation shielding, and dense ballast.","Batteries automobiles au plomb, blindage contre les rayons X et gamma, et lest."]],
+      [83,"Bi",6,15,"p","post","208.98",[2,8,18,32,18,5],"[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p³","solid",544.7,1837,2.02,143,"+3, +5",
+        ["Bismuto","Bismuth","Bismuth"],
+        ["El elemento más diamagnético y el de menor conductividad térmica entre los metales; forma cristales iridiscentes.","Most diamagnetic element with the lowest thermal conductivity among metals; forms iridescent hopper crystals.","Élément le plus diamagnétique et le moins conducteur thermique des métaux ; cristaux irisés."],
+        ["Fármacos gastrointestinales (subsalicilato de bismuto), aleaciones fusibles sin plomo y cosméticos.","Gastrointestinal medicines (bismuth subsalicylate), lead-free low-melting alloys, and pigments.","Médicaments gastro-intestinaux, alliages fusibles sans plomb et cosmétiques."]],
+      [84,"Po",6,16,"p","post","[209]",[2,8,18,32,18,6],"[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p⁴","solid",527,1235,2.0,135,"+2, +4",
+        ["Polonio","Polonium","Polonium"],
+        ["Elemento altamente radiactivo descubierto por Marie y Pierre Curie en 1898 y bautizado por Polonia.","Intensely radioactive element discovered by Marie and Pierre Curie in 1898 and named after Poland.","Élément hautement radioactif découvert par Marie et Pierre Curie en 1898, nommé d'après la Pologne."],
+        ["Eliminadores industriales de electricidad estática y fuentes de calor termoeléctrico en sondas espaciales.","Industrial static-electricity eliminators and compact thermoelectric heat sources in space probes.","Éliminateurs industriels d'électricité statique et sources de chaleur spatiales."]],
+      [85,"At",6,17,"p","halogen","[210]",[2,8,18,32,18,7],"[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p⁵","solid",575,610,2.2,127,"-1, +1, +3, +5",
+        ["Astato","Astatine","Astate"],
+        ["El elemento natural más escaso en la corteza terrestre (menos de 30 gramos en todo el planeta a la vez).","The rarest naturally occurring element in Earth's crust (less than 30 grams exist on Earth at any moment).","L'élément naturel le plus rare de la croûte terrestre (moins de 30 grammes sur Terre à tout instant)."],
+        ["Radioterapia alfa dirigida (astato-211) para destruir células tumorales sin dañar tejidos sanos.","Targeted alpha-particle radiotherapy (astatine-211) for precision oncology treatment.","Radiothérapie alpha ciblée (astate-211) pour détruire les cellules tumorales avec précision."]],
+      [86,"Rn",6,18,"p","noble","[222]",[2,8,18,32,18,8],"[Xe] 4f¹⁴ 5d¹⁰ 6s² 6p⁶","gas",202,211.5,2.2,120,"0, +2",
+        ["Radón","Radon","Radon"],
+        ["Gas noble radiactivo incoloro e inodoro emanado naturalmente de rocas graníticas por desintegración del radio.","Colorless, odorless radioactive noble gas naturally emanating from granitic soils via radium decay.","Gaz noble radioactif incolore et inodore émanant naturellement des sols granitiques."],
+        ["Monitorización ambiental de calidad del aire interior en edificios y trazador hidrogeológico.","Indoor air quality safety monitoring in buildings and hydrogeological groundwater tracing.","Surveillance de la qualité de l'air intérieur dans les bâtiments et traçage hydrogéologique."]],
+      [87,"Fr",7,1,"s","alkali","[223]",[2,8,18,32,18,8,1],"[Rn] 7s¹","synthetic",300,950,0.7,348,"+1",
+        ["Francio","Francium","Francium"],
+        ["El último elemento descubierto primero en la naturaleza (por Marguerite Perey en 1939) antes de sintetizarse.","The last element first discovered in nature (by Marguerite Perey in 1939) rather than synthesized.","Le dernier élément découvert d'abord dans la nature (par Marguerite Perey en 1939)."],
+        ["Investigación fundamental de física atómica y pruebas de violación de paridad electrodébil.","Fundamental atomic physics research and precision tests of electroweak parity violation.","Recherche fondamentale en physique atomique et tests de violation de parité électrofaible."]],
+      [88,"Ra",7,2,"s","alkaline","[226]",[2,8,18,32,18,8,2],"[Rn] 7s²","solid",973,2010,0.9,283,"+2",
+        ["Radio","Radium","Radium"],
+        ["Metal alcalinotérreo luminiscente aislado por Marie y Pierre Curie en 1898 a partir de la pechblenda.","Luminescent alkaline earth metal isolated by Marie and Pierre Curie in 1898 from pitchblende ore.","Métal alcalino-terreux luminescent isolé par Marie et Pierre Curie en 1898."],
+        ["Terapia oncológica dirigida con radio-223 (²²³Ra) para metástasis óseas e investigación radioquímica.","Targeted oncology therapy using radium-223 (²²³Ra) for bone metastases and radiochemistry.","Thérapie oncologique ciblée au radium-223 (²²³Ra) et recherche radiochimique."]],
+      [89,"Ac",7,3,"f","actinide","[227]",[2,8,18,32,18,9,2],"[Rn] 6d¹ 7s²","solid",1323,3471,1.1,195,"+3",
+        ["Actinio","Actinium","Actinium"],
+        ["Da nombre a la serie de los actínidos; brilla con un tenue resplandor azul pálido en la oscuridad por su radiactividad.","Gives its name to the actinide series; glows pale blue in the dark due to intense radioactivity.","Donne son nom à la série des actinides ; émet une lueur bleu pâle dans l'obscurité."],
+        ["Inmunoterapia alfa dirigida con actinio-225 (²²⁵Ac) contra cánceres resistentes y fuentes de neutrones.","Targeted alpha-immunotherapy with actinium-225 (²²⁵Ac) against resistant cancers and neutron sources.","Alpha-immunothérapie ciblée à l'actinium-225 (²²⁵Ac) contre les cancers résistants."]],
+      [90,"Th",7,3,"f","actinide","232.04",[2,8,18,32,18,10,2],"[Rn] 6d² 7s²","solid",2023,5061,1.3,180,"+4",
+        ["Torio","Thorium","Thorium"],
+        ["Actínido fértil tres veces más abundante en la corteza terrestre que el uranio; bautizado por el dios Thor.","Fertile actinide three times more abundant in Earth's crust than uranium; named after Norse god Thor.","Actinide fertile trois fois plus abondant dans la croûte terrestre que l'uranium."],
+        ["Reactores nucleares de sales fundidas de torio, aleaciones de magnesio aeroespaciales y óptica.","Molten-salt thorium nuclear reactors, high-temperature aerospace alloys, and optical lenses.","Réacteurs nucléaires à sels fondus au thorium, alliages aérospatiaux et lentilles optiques."]],
+      [91,"Pa",7,3,"f","actinide","231.04",[2,8,18,32,20,9,2],"[Rn] 5f² 6d¹ 7s²","solid",1841,4300,1.5,180,"+4, +5",
+        ["Protactinio","Protactinium","Protactinium"],
+        ["Actínido raro y denso que actúa como precursor radiactivo directo del actinio-227 en la naturaleza.","Rare, dense actinide serving as the direct radioactive parent of actinium-227 in nature.","Actinide rare et dense servant de précurseur radioactif direct de l'actinium-227."],
+        ["Geocronología marina y paleoceanografía mediante la relación isotópica ²³¹Pa/²³⁰Th en sedimentos.","Marine geochronology and paleoceanography via ²³¹Pa/²³⁰Th isotopic ratios in ocean sediments.","Géochronologie marine et paléocéanographie grâce au rapport isotopique ²³¹Pa/²³⁰Th."]],
+      [92,"U",7,3,"f","actinide","238.03",[2,8,18,32,21,9,2],"[Rn] 5f³ 6d¹ 7s²","solid",1405.3,4404,1.38,175,"+3, +4, +5, +6",
+        ["Uranio","Uranium","Uranium"],
+        ["El elemento primordial más pesado abundante en la Tierra; su fisión libera millones de veces más energía que el carbón.","Heaviest abundant primordial element on Earth; its fission releases millions of times more energy than coal.","Élément primordial le plus lourd abondant sur Terre ; sa fission libère une énergie colossale."],
+        ["Combustible de centrales nucleares de fisión (²³⁵U), propulsión naval y datación geológica U-Pb.","Nuclear fission power plant fuel (²³⁵U), naval propulsion, and geological uranium-lead dating.","Combustible des centrales nucléaires (²³⁵U), propulsion navale et datation géologique U-Pb."]],
+      [93,"Np",7,3,"f","actinide","[237]",[2,8,18,32,22,9,2],"[Rn] 5f⁴ 6d¹ 7s²","synthetic",917,4175,1.36,175,"+3, +4, +5, +6",
+        ["Neptunio","Neptunium","Neptunium"],
+        ["El primer elemento transuránico sintetizado (1940); bautizado por Neptuno, el planeta más allá de Urano.","The first transuranium element synthesized (1940); named after Neptune, the planet beyond Uranus.","Le premier élément transuranien synthétisé (1940) ; nommé d'après la planète Neptune."],
+        ["Precursor nuclear para producir plutonio-238 destinado a generadores termoeléctricos espaciales.","Nuclear precursor for producing plutonium-238 used in deep-space thermoelectric generators.","Précurseur nucléaire pour produire du plutonium-238 destiné aux sondes spatiales."]],
+      [94,"Pu",7,3,"f","actinide","[244]",[2,8,18,32,24,8,2],"[Rn] 5f⁶ 7s²","synthetic",912.5,3505,1.28,175,"+3, +4, +5, +6",
+        ["Plutonio","Plutonium","Plutonium"],
+        ["Actínido denso con seis formas cristalinas distintas; el ²³⁸Pu genera calor constante por desintegración alfa.","Dense actinide with six distinct crystal allotropes; ²³⁸Pu generates steady heat via alpha decay.","Actinide dense possédant six formes cristallines ; le ²³⁸Pu produit une chaleur constante."],
+        ["Generadores termoeléctricos de radioisótopos (RTG) en sondas Voyager, Curiosity y Perseverance.","Radioisotope thermoelectric generators (RTGs) powering Voyager, Curiosity, and Perseverance rovers.","Générateurs thermoélectriques (RTG) des sondes Voyager et des rovers martiens Curiosity/Perseverance."]],
+      [95,"Am",7,3,"f","actinide","[243]",[2,8,18,32,25,8,2],"[Rn] 5f⁷ 7s²","synthetic",1449,2880,1.3,175,"+3, +4, +5, +6",
+        ["Americio","Americium","Américium"],
+        ["El único elemento sintético presente cotidianamente en millones de hogares como fuente de partículas alfa.","The only synthetic element found in millions of homes as a safe, tiny alpha-particle source.","Le seul élément synthétique présent dans des millions de foyers comme source alpha miniature."],
+        ["Detectores de humo domésticos por ionización (²⁴¹Am) y medidores industriales de espesor.","Household ionization smoke detectors (²⁴¹Am) and industrial thickness gauges.","Détecteurs de fumée domestiques à ionisation (²⁴¹Am) et jauges industrielles d'épaisseur."]],
+      [96,"Cm",7,3,"f","actinide","[247]",[2,8,18,32,25,9,2],"[Rn] 5f⁷ 6d¹ 7s²","synthetic",1613,3383,1.3,174,"+3, +4",
+        ["Curio","Curium","Curium"],
+        ["Actínido plateado radiactivo bautizado en honor a Marie y Pierre Curie por sus pioneros estudios radiactivos.","Silvery radioactive actinide named in honor of Marie and Pierre Curie for their pioneering research.","Actinide argenté radioactif nommé en hommage à Marie et Pierre Curie."],
+        ["Espectrómetros de rayos X de partículas alfa (APXS) en rovers marcianos para analizar rocas.","Alpha particle X-ray spectrometers (APXS) on Mars rovers to analyze planetary rock chemistry.","Spectromètres APXS des rovers martiens pour analyser la composition des roches."]],
+      [97,"Bk",7,3,"f","actinide","[247]",[2,8,18,32,27,8,2],"[Rn] 5f⁹ 7s²","synthetic",1259,2900,1.3,170,"+3, +4",
+        ["Berkelio","Berkelium","Berkélium"],
+        ["Sintetizado por primera vez en 1949 en Berkeley (California); clave para descubrir elementos aún más pesados.","First synthesized in 1949 at UC Berkeley; served as target material to discover heavier elements.","Synthétisé pour la première fois en 1949 à Berkeley ; cible clé pour créer des éléments plus lourds."],
+        ["Blanco de irradiación en aceleradores para sintetizar elementos superpesados como el teneso (Z=117).","Accelerator target material used to synthesize superheavy elements such as tennessine (Z=117).","Cible d'irradiation en accélérateur pour synthétiser le tennesse (Z=117)."]],
+      [98,"Cf",7,3,"f","actinide","[251]",[2,8,18,32,28,8,2],"[Rn] 5f¹⁰ 7s²","synthetic",1173,1743,1.3,186,"+3",
+        ["Californio","Californium","Californium"],
+        ["El isótopo californio-252 es un emisor espontáneo extraordinariamente intenso de neutrones.","Californium-252 is an extraordinarily intense spontaneous emitter of fast neutrons.","Le californium-252 est un émetteur spontané extraordinairement intense de neutrons."],
+        ["Arranque de reactores nucleares, escáneres portátiles de prospección petrolífera y detección de explosivos.","Nuclear reactor startup neutron sources, oil-well logging scanners, and security detectors.","Démarrage de réacteurs nucléaires, prospection pétrolière et détection de sécurité."]],
+      [99,"Es",7,3,"f","actinide","[252]",[2,8,18,32,29,8,2],"[Rn] 5f¹¹ 7s²","synthetic",1133,1269,1.3,186,"+2, +3",
+        ["Einstenio","Einsteinium","Einsteinium"],
+        ["Descubierto en 1952 entre los restos de la primera prueba termonuclear 'Ivy Mike'; bautizado por Albert Einstein.","Discovered in 1952 in debris from the 'Ivy Mike' thermonuclear test; named after Albert Einstein.","Découvert en 1952 dans les résidus de l'essai 'Ivy Mike' ; nommé d'après Albert Einstein."],
+        ["Investigación fundamental de química de los actínidos y síntesis de mendelevio (Z=101).","Fundamental heavy-actinide coordination chemistry research and synthesis of mendelevium (Z=101).","Recherche fondamentale sur la chimie des actinides lourds et synthèse du mendélévium."]],
+      [100,"Fm",7,3,"f","actinide","[257]",[2,8,18,32,30,8,2],"[Rn] 5f¹² 7s²","synthetic",1800,null,1.3,null,"+2, +3",
+        ["Fermio","Fermium","Fermium"],
+        ["El elemento más pesado que puede obtenerse mediante bombardeo de neutrones de elementos más ligeros.","The heaviest element that can be formed by neutron bombardment of lighter nuclei.","L'élément le plus lourd pouvant être obtenu par bombardement neutronique."],
+        ["Investigación nuclear avanzada sobre fisión espontánea y estructura de niveles atómicos.","Advanced nuclear physics research on spontaneous fission and atomic shell structure.","Recherche nucléaire avancée sur la fission spontanée et la structure atomique."]],
+      [101,"Md",7,3,"f","actinide","[258]",[2,8,18,32,31,8,2],"[Rn] 5f¹³ 7s²","synthetic",1100,null,1.3,null,"+2, +3",
+        ["Mendelevio","Mendelevium","Mendélévium"],
+        ["Bautizado en honor a Dmitri Mendeléyev; primer elemento sintetizado y estudiado átomo a átomo en 1955.","Named after Dmitri Mendeleev; first element synthesized and identified one atom at a time in 1955.","Nommé d'après Dmitri Mendeleïev ; premier élément identifié atome par atome en 1955."],
+        ["Estudios radioquímicos de soluciones acuosas y comportamiento divalente en actínidos finales.","Radiochemical studies of aqueous ion behavior and divalent stability in late actinides.","Études radiochimiques en solution aqueuse sur les derniers actinides."]],
+      [102,"No",7,3,"f","actinide","[259]",[2,8,18,32,32,8,2],"[Rn] 5f¹⁴ 7s²","synthetic",1100,null,1.3,null,"+2, +3",
+        ["Nobelio","Nobelium","Nobélium"],
+        ["Penúltimo actínido cuyo estado de oxidación más estable en agua es sorprendentemente +2; honra a Alfred Nobel.","Penultimate actinide whose most stable aqueous state is surprisingly +2; named after Alfred Nobel.","Avant-dernier actinide dont l'état le plus stable dans l'eau est +2 ; honore Alfred Nobel."],
+        ["Investigación en física nuclear de iones pesados y espectrometría láser de átomos individuales.","Heavy-ion nuclear physics research and single-atom laser resonance spectroscopy.","Recherche nucléaire sur les ions lourds et spectroscopie laser d'atomes uniques."]],
+      [103,"Lr",7,3,"d","actinide","[266]",[2,8,18,32,32,8,3],"[Rn] 5f¹⁴ 7s² 7p¹","synthetic",1900,null,1.3,null,"+3",
+        ["Lawrencio","Lawrencium","Lawrencium"],
+        ["Cierra la serie de los actínidos; efectos relativistas hacen que su último electrón ocupe el orbital 7p.","Closes the actinide series; relativistic effects place its valence electron into the 7p orbital.","Clôt la série des actinides ; des effets relativistes placent son électron de valence en 7p."],
+        ["Validación experimental de cálculos de química cuántica relativista en el límite del bloque f.","Experimental validation of relativistic quantum chemistry calculations at the f-block boundary.","Validation expérimentale de la chimie quantique relativiste à la limite du bloc f."]],
+      [104,"Rf",7,4,"d","transition","[267]",[2,8,18,32,32,10,2],"[Rn] 5f¹⁴ 6d² 7s²","synthetic",2400,5800,null,null,"+4",
+        ["Rutherfordio","Rutherfordium","Rutherfordium"],
+        ["Primer elemento transactínido (superpesado); bautizado en honor al físico nuclear Ernest Rutherford.","First transactinide (superheavy) element; named in honor of nuclear physicist Ernest Rutherford.","Premier élément transactinide (superlourd) ; nommé en l'honneur d'Ernest Rutherford."],
+        ["Investigación de química en fase gaseosa de elementos superpesados homólogos del hafnio.","Gas-phase chemistry experiments probing superheavy homologs of hafnium.","Expériences de chimie en phase gazeuse sur les homologues superlourds du hafnium."]],
+      [105,"Db",7,5,"d","transition","[268]",[2,8,18,32,32,11,2],"[Rn] 5f¹⁴ 6d³ 7s²","synthetic",null,null,null,null,"+5",
+        ["Dubnio","Dubnium","Dubnium"],
+        ["Bautizado por la ciudad rusa de Dubná, sede del Instituto Central de Investigaciones Nucleares (JINR).","Named after the Russian town of Dubna, home of the Joint Institute for Nuclear Research (JINR).","Nommé d'après la ville russe de Doubna, siège de l'Institut unifié de recherches nucléaires."],
+        ["Estudios de química rápida de complejos halogenados en el grupo 5 de la tabla periódica.","Fast radiochemical studies of halide complexes in group 5 of the periodic table.","Études radiochimiques rapides de complexes halogénés dans le groupe 5."]],
+      [106,"Sg",7,6,"d","transition","[269]",[2,8,18,32,32,12,2],"[Rn] 5f¹⁴ 6d⁴ 7s²","synthetic",null,null,null,null,"+6",
+        ["Seaborgio","Seaborgium","Seaborgium"],
+        ["Primer elemento bautizado en honor a una persona viva en ese momento: el químico Glenn T. Seaborg.","First element named after a living person at the time: Nobel laureate chemist Glenn T. Seaborg.","Premier élément nommé d'après une personne vivante : le chimiste Glenn T. Seaborg."],
+        ["Síntesis de hexacarbonilo de seaborgio Sg(CO)₆ para confirmar la periodicidad en el grupo 6.","Synthesis of seaborgium hexacarbonyl Sg(CO)₆ confirming periodic trends in group 6.","Synthèse d'hexacarbonyle de seaborgium Sg(CO)₆ confirmant la périodicité du groupe 6."]],
+      [107,"Bh",7,7,"d","transition","[270]",[2,8,18,32,32,13,2],"[Rn] 5f¹⁴ 6d⁵ 7s²","synthetic",null,null,null,null,"+7",
+        ["Bohrio","Bohrium","Bohrium"],
+        ["Bautizado en honor al físico danés Niels Bohr, pionero del modelo cuántico del átomo.","Named in honor of Danish physicist Niels Bohr, pioneer of the quantum atomic model.","Nommé en l'honneur du physicien danois Niels Bohr, pionnier du modèle quantique de l'atome."],
+        ["Experimentación sobre volatilidad de oxicloruros (BhO₃Cl) en aceleradores de iones pesados.","Volatility experiments on oxychloride compounds (BhO₃Cl) at heavy-ion accelerators.","Expériences de volatilité d'oxychlorures (BhO₃Cl) auprès d'accélérateurs d'ions lourds."]],
+      [108,"Hs",7,8,"d","transition","[269]",[2,8,18,32,32,14,2],"[Rn] 5f¹⁴ 6d⁶ 7s²","synthetic",null,null,null,null,"+8",
+        ["Hassio","Hassium","Hassium"],
+        ["Sintetizado en Darmstadt (estado alemán de Hesse); forma un tetróxido volátil HsO₄ análogo al del osmio.","Synthesized in Darmstadt (German state of Hesse); forms a volatile tetroxide HsO₄ like osmium.","Synthétisé à Darmstadt (Land de Hesse) ; forme un tétroxyde volatil HsO₄ comme l'osmium."],
+        ["Investigación nuclear de estabilidad de capas deformadas y química de tetróxidos superpesados.","Nuclear research on deformed shell stability and superheavy tetroxide chemistry.","Recherche nucléaire sur la stabilité des couches déformées et les tétroxydes superlourds."]],
+      [109,"Mt",7,9,"d","transition","[278]",[2,8,18,32,32,15,2],"[Rn] 5f¹⁴ 6d⁷ 7s²","synthetic",null,null,null,null,"+3, +6",
+        ["Meitnerio","Meitnerium","Meitnérium"],
+        ["Honra a la física austriaca Lise Meitner, codescubridora de la fisión nuclear en 1938.","Honors Austrian-Swedish physicist Lise Meitner, co-discoverer of nuclear fission in 1938.","Honore la physicienne Lise Meitner, codécouvreuse de la fission nucléaire en 1938."],
+        ["Investigación fundamental de física nuclear de núcleos superpesados ricos en protones.","Fundamental nuclear physics research on proton-rich superheavy nuclei.","Recherche fondamentale en physique nucléaire sur les noyaux superlourds."]],
+      [110,"Ds",7,10,"d","transition","[281]",[2,8,18,32,32,16,2],"[Rn] 5f¹⁴ 6d⁸ 7s²","synthetic",null,null,null,null,"+2, +4, +6",
+        ["Darmstadtio","Darmstadtium","Darmstadtium"],
+        ["Bautizado en honor a la ciudad alemana de Darmstadt (GSI), donde se descubrieron seis elementos.","Named after Darmstadt, Germany (GSI Helmholtz Centre), where six superheavy elements were discovered.","Nommé d'après Darmstadt (Allemagne), où six éléments superlourds ont été découverts."],
+        ["Estudios de reacciones de fusión fría con haces de níquel-62 sobre blancos de plomo-208.","Cold-fusion nuclear reaction studies bombarding lead-208 targets with nickel-62 beams.","Études de réactions de fusion froide avec des faisceaux de nickel-62 sur du plomb-208."]],
+      [111,"Rg",7,11,"d","transition","[282]",[2,8,18,32,32,17,2],"[Rn] 5f¹⁴ 6d⁹ 7s²","synthetic",null,null,null,null,"+3, +5",
+        ["Roentgenio","Roentgenium","Roentgenium"],
+        ["Honra a Wilhelm Conrad Röntgen, descubridor de los rayos X y primer Premio Nobel de Física (1901).","Honors Wilhelm Conrad Röntgen, discoverer of X-rays and recipient of the first Nobel Prize in Physics.","Honore Wilhelm Conrad Röntgen, découvreur des rayons X et premier prix Nobel de physique."],
+        ["Investigación sobre efectos relativistas en el grupo 11 (homólogo superpesado del oro y la plata).","Research into strong relativistic effects in group 11 (superheavy homolog of gold and silver).","Recherche sur les effets relativistes dans le groupe 11 (homologue superlourd de l'or)."]],
+      [112,"Cn",7,12,"d","transition","[285]",[2,8,18,32,32,18,2],"[Rn] 5f¹⁴ 6d¹⁰ 7s²","synthetic",null,357,null,null,"+2",
+        ["Copernicio","Copernicium","Copernicium"],
+        ["Honra al astrónomo Nicolás Copérnico; los cálculos relativistas indican que es extraordinariamente volátil.","Honors astronomer Nicolaus Copernicus; relativistic calculations show it behaves as an extremely volatile metal.","Honore l'astronome Nicolas Copernic ; les calculs relativistes le prédisent très volatil."],
+        ["Cromatografía termogravimétrica de átomos individuales para medir su adsorción sobre superficies de oro.","Single-atom thermochromatography measuring its adsorption enthalpy on gold surfaces.","Thermochromatographie d'atomes uniques mesurant son adsorption sur des surfaces d'or."]],
+      [113,"Nh",7,13,"p","post","[286]",[2,8,18,32,32,18,3],"[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p¹","synthetic",700,1400,null,null,"+1, +3",
+        ["Nihonio","Nihonium","Nihonium"],
+        ["Primer elemento descubierto en Asia (RIKEN, Japón); 'Nihon' es uno de los nombres japoneses para Japón.","First element discovered in Asia (RIKEN, Japan); 'Nihon' is one of the Japanese names for Japan.","Premier élément découvert en Asie (RIKEN, Japon) ; 'Nihon' signifie Japon en japonais."],
+        ["Física nuclear de fusión caliente y estudios de reactividad química en el bloque p superpesado.","Hot-fusion nuclear physics and chemical reactivity studies in the superheavy p-block.","Physique nucléaire de fusion chaude et réactivité chimique dans le bloc p superlourd."]],
+      [114,"Fl",7,14,"p","post","[289]",[2,8,18,32,32,18,4],"[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p²","synthetic",200,380,null,null,"+2, +4",
+        ["Flerovio","Flerovium","Flérovium"],
+        ["Bautizado por el Laboratorio Fliórov en Dubná; su capa cerrada relativista 7p₁/₂ le otorga alta volatilidad.","Named after the Flerov Laboratory in Dubna; its closed relativistic 7p₁/₂ subshell makes it highly volatile.","Nommé d'après le laboratoire Flerov à Doubna ; sa sous-couche 7p₁/₂ fermée le rend très volatil."],
+        ["Sondeo experimental de la 'isla de estabilidad' nuclear cerca de N=184 neutrones.","Experimental probing of the nuclear 'island of stability' near N=184 neutrons.","Exploration expérimentale de l'« île de stabilité » nucléaire près de N=184 neutrons."]],
+      [115,"Mc",7,15,"p","post","[290]",[2,8,18,32,32,18,5],"[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p³","synthetic",700,1400,null,null,"+1, +3",
+        ["Moscovio","Moscovium","Moscovium"],
+        ["Honra a la región de Moscú; sintetizado mediante haces de calcio-48 sobre blancos de americio-243.","Honors the Moscow region; synthesized by bombarding americium-243 targets with calcium-48 ions.","Honore la région de Moscou ; synthétisé par bombardement d'américium-243 avec du calcium-48."],
+        ["Investigación nuclear de cadenas de desintegración alfa que conducen al nihonio (Z=113).","Nuclear decay-chain spectroscopy leading directly to nihonium (Z=113) isotopes.","Spectroscopie des chaînes de désintégration alpha menant au nihonium (Z=113)."]],
+      [116,"Lv",7,16,"p","post","[293]",[2,8,18,32,32,18,6],"[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p⁴","synthetic",700,1100,null,null,"+2, +4",
+        ["Livermorio","Livermorium","Livermorium"],
+        ["Honra al Laboratorio Nacional Lawrence Livermore (California), colaborador clave en elementos superpesados.","Honors Lawrence Livermore National Laboratory (California), a key partner in superheavy discovery.","Honore le laboratoire national Lawrence Livermore (Californie), partenaire clé des découvertes."],
+        ["Física de reacciones de fusión con calcio-48 sobre curio-248 en aceleradores ciclotrón.","Fusion reaction physics using calcium-48 beams on curium-248 targets in cyclotrons.","Physique des réactions de fusion calcium-48 sur curium-248 en cyclotron."]],
+      [117,"Ts",7,17,"p","halogen","[294]",[2,8,18,32,32,18,7],"[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p⁵","synthetic",700,883,null,null,"+1, +3, +5",
+        ["Teneso","Tennessine","Tennesse"],
+        ["Segundo elemento más pesado conocido; bautizado por el estado de Tennessee (ORNL y Vanderbilt).","Second heaviest known element; named after the U.S. state of Tennessee (ORNL and Vanderbilt).","Deuxième élément le plus lourd connu ; nommé d'après l'État américain du Tennessee."],
+        ["Investigación de acoplamiento espín-órbita extremo en el grupo 17 de los halógenos superpesados.","Research into extreme spin-orbit coupling in group 17 of the superheavy halogens.","Recherche sur le couplage spin-orbite extrême dans le groupe 17 des halogènes superlourds."]],
+      [118,"Og",7,18,"p","noble","[294]",[2,8,18,32,32,18,8],"[Rn] 5f¹⁴ 6d¹⁰ 7s² 7p⁶","synthetic",325,450,null,null,"0, +2, +4",
+        ["Oganesón","Oganesson","Oganesson"],
+        ["Cierra el séptimo período completo; bautizado por el físico Yuri Oganesián. Se predice que es sólido a 298 K.","Completes the entire 7th period; named after nuclear physicist Yuri Oganessian. Predicted solid at 298 K.","Clôt la 7e période ; nommé d'après le physicien Yuri Oganessian. Prédit solide à 298 K."],
+        ["Frontera actual de la tabla periódica y laboratorio teórico de estructura electrónica relativista.","Current frontier of the periodic table and theoretical benchmark for relativistic electron shells.","Frontière actuelle du tableau périodique et banc d'essai de la structure électronique relativiste."]]
+    ];
+
+    const ELEMENTS = RAW_ELEMENTS.map((r) => ({
+      z: r[0],
+      sym: r[1],
+      period: r[2],
+      group: r[3],
+      block: r[4],
+      cat: r[5],
+      mass: r[6],
+      shells: r[7],
+      config: r[8],
+      stpState: r[9],
+      meltK: r[10],
+      boilK: r[11],
+      en: r[12],
+      radius: r[13],
+      ox: r[14],
+      names: { es: r[15][0], en: r[15][1], fr: r[15][2] },
+      desc: { es: r[16][0], en: r[16][1], fr: r[16][2] },
+      app: { es: r[17][0], en: r[17][1], fr: r[17][2] }
+    }));
+
+    const state = {
+      lang: "es",
+      theme: "dark",
+      selectedZ: 1,
+      search: "",
+      category: "all",
+      block: "all",
+      stateFilter: "all",
+      tempK: 298
+    };
+
+    function getPhaseAtTemp(el, tempK) {
+      if (el.meltK === null && el.boilK === null) {
+        return el.stpState;
+      }
+      if (el.meltK !== null && tempK < el.meltK) {
+        return "solid";
+      }
+      if (el.boilK !== null && tempK >= el.boilK) {
+        return "gas";
+      }
+      if (el.meltK !== null && (el.boilK === null || tempK < el.boilK)) {
+        return "liquid";
+      }
+      return el.stpState;
+    }
+
+    function getGridPosition(el) {
+      if (el.z >= 57 && el.z <= 71) {
+        return { row: 10, col: 5 + (el.z - 57) };
+      }
+      if (el.z >= 89 && el.z <= 103) {
+        return { row: 11, col: 5 + (el.z - 89) };
+      }
+      return { row: el.period + 1, col: el.group + 1 };
+    }
+
+    function matchesFilters(el) {
+      if (state.category !== "all" && el.cat !== state.category) return false;
+      if (state.block !== "all" && el.block !== state.block) return false;
+      if (state.stateFilter !== "all") {
+        const currentPhase = state.stateFilter === "synthetic" ? el.stpState : getPhaseAtTemp(el, state.tempK);
+        if (currentPhase !== state.stateFilter) return false;
+      }
+      if (state.search.trim() !== "") {
+        const q = state.search.trim().toLowerCase();
+        const matchZ = String(el.z) === q;
+        const matchSym = el.sym.toLowerCase().includes(q);
+        const matchName =
+          el.names.es.toLowerCase().includes(q) ||
+          el.names.en.toLowerCase().includes(q) ||
+          el.names.fr.toLowerCase().includes(q);
+        if (!matchZ && !matchSym && !matchName) return false;
+      }
+      return true;
+    }
+
+    function renderCategoryChips() {
+      const container = document.getElementById("category-bar");
+      const dict = I18N[state.lang].categories;
+      const keys = Object.keys(dict);
+      container.innerHTML = "";
+
+      keys.forEach((key) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `cat-chip ${state.category === key ? "active" : ""}`;
+        const color = key === "all" ? "var(--accent-cyan)" : CATEGORY_COLORS[key];
+        btn.style.setProperty("--chip-color", color);
+        btn.innerHTML = `<span class="cat-dot"></span><span>${dict[key]}</span>`;
+        btn.addEventListener("click", () => {
+          state.category = key;
+          renderCategoryChips();
+          renderTable();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderTable() {
+      const grid = document.getElementById("periodic-grid");
+      const t = I18N[state.lang];
+      grid.innerHTML = "";
+
+      for (let g = 1; g <= 18; g++) {
+        const lbl = document.createElement("div");
+        lbl.className = "axis-label";
+        lbl.style.gridRow = "1";
+        lbl.style.gridColumn = String(g + 1);
+        lbl.textContent = String(g);
+        grid.appendChild(lbl);
+      }
+
+      for (let p = 1; p <= 7; p++) {
+        const lbl = document.createElement("div");
+        lbl.className = "axis-label";
+        lbl.style.gridRow = String(p + 1);
+        lbl.style.gridColumn = "1";
+        lbl.textContent = String(p);
+        grid.appendChild(lbl);
+      }
+
+      const lanMarker = document.createElement("div");
+      lanMarker.className = "series-marker";
+      lanMarker.style.gridRow = "7";
+      lanMarker.style.gridColumn = "4";
+      lanMarker.style.borderColor = "var(--cat-lanthanide)";
+      lanMarker.innerHTML = `<span>57–71</span><span style="color:var(--cat-lanthanide);font-weight:700;">La–Lu</span>`;
+      grid.appendChild(lanMarker);
+
+      const actMarker = document.createElement("div");
+      actMarker.className = "series-marker";
+      actMarker.style.gridRow = "8";
+      actMarker.style.gridColumn = "4";
+      actMarker.style.borderColor = "var(--cat-actinide)";
+      actMarker.innerHTML = `<span>89–103</span><span style="color:var(--cat-actinide);font-weight:700;">Ac–Lr</span>`;
+      grid.appendChild(actMarker);
+
+      const lanLabel = document.createElement("div");
+      lanLabel.className = "series-label";
+      lanLabel.style.gridRow = "10";
+      lanLabel.textContent = t.lanthanidesRow;
+      grid.appendChild(lanLabel);
+
+      const actLabel = document.createElement("div");
+      actLabel.className = "series-label";
+      actLabel.style.gridRow = "11";
+      actLabel.textContent = t.actinidesRow;
+      grid.appendChild(actLabel);
+
+      ELEMENTS.forEach((el) => {
+        const pos = getGridPosition(el);
+        const phase = getPhaseAtTemp(el, state.tempK);
+        const visible = matchesFilters(el);
+        const color = CATEGORY_COLORS[el.cat];
+
+        const cell = document.createElement("div");
+        cell.className = `el-cell ${visible ? "" : "dimmed"} ${state.selectedZ === el.z ? "selected" : ""}`;
+        cell.style.gridRow = String(pos.row);
+        cell.style.gridColumn = String(pos.col);
+        cell.style.setProperty("--el-color", color);
+        cell.setAttribute("role", "gridcell");
+        cell.setAttribute("tabindex", "0");
+        cell.setAttribute("aria-label", `${el.z} ${el.names[state.lang]} (${el.sym})`);
+
+        cell.innerHTML = `
+          <div class="el-top">
+            <span class="el-z">${el.z}</span>
+            <span class="el-state-badge">${t.stateShort[phase] || "?"}</span>
+          </div>
+          <div class="el-symbol">${el.sym}</div>
+          <div class="el-name">${el.names[state.lang]}</div>
+        `;
+
+        const selectElement = () => {
+          state.selectedZ = el.z;
+          renderInspector();
+          document.querySelectorAll(".el-cell.selected").forEach((c) => c.classList.remove("selected"));
+          cell.classList.add("selected");
+        };
+
+        cell.addEventListener("click", selectElement);
+        cell.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            selectElement();
+          }
+        });
+
+        grid.appendChild(cell);
+      });
+    }
+
+    function renderBohrDiagram(el, color) {
+      const svg = document.getElementById("bohr-svg");
+      const shells = el.shells;
+      const numShells = shells.length;
+      const maxRadius = 86;
+      const minRadius = 22;
+      const step = numShells > 1 ? (maxRadius - minRadius) / (numShells - 1) : 0;
+
+      let markup = `
+        <circle cx="0" cy="0" r="13" fill="${color}" fill-opacity="0.25" stroke="${color}" stroke-width="1.5" />
+        <text x="0" y="3.5" text-anchor="middle" fill="var(--text-primary)" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700">${el.sym}</text>
+      `;
+
+      shells.forEach((eCount, idx) => {
+        const r = numShells === 1 ? 38 : minRadius + idx * step;
+        markup += `<circle cx="0" cy="0" r="${r.toFixed(1)}" fill="none" stroke="var(--border-strong)" stroke-width="1" stroke-dasharray="2 2" />`;
+
+        for (let i = 0; i < eCount; i++) {
+          const angle = (2 * Math.PI * i) / eCount - Math.PI / 2;
+          const x = r * Math.cos(angle);
+          const y = r * Math.sin(angle);
+          markup += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6" fill="${color}" />`;
+        }
+      });
+
+      svg.innerHTML = markup;
+    }
+
+    function renderInspector() {
+      const el = ELEMENTS.find((item) => item.z === state.selectedZ) || ELEMENTS[0];
+      const t = I18N[state.lang];
+      const color = CATEGORY_COLORS[el.cat];
+
+      const panel = document.getElementById("inspector-panel");
+      panel.style.setProperty("--active-color", color);
+
+      document.getElementById("ins-z").textContent = String(el.z);
+      document.getElementById("ins-sym").textContent = el.sym;
+      document.getElementById("ins-name").textContent = el.names[state.lang];
+      document.getElementById("ins-cat").textContent = t.categories[el.cat];
+
+      renderBohrDiagram(el, color);
+
+      const shellLetters = ["K", "L", "M", "N", "O", "P", "Q"];
+      const shellsBox = document.getElementById("ins-shells");
+      shellsBox.innerHTML = el.shells
+        .map((count, i) => `<span class="shell-tag">${shellLetters[i]}: <strong>${count}</strong></span>`)
+        .join("");
+
+      document.getElementById("ins-mass").textContent = `${el.mass} u`;
+      document.getElementById("ins-coords").textContent = `P${el.period} · G${el.group} · ${el.block}`;
+      document.getElementById("ins-config").textContent = el.config;
+
+      const simPhase = getPhaseAtTemp(el, state.tempK);
+      document.getElementById("ins-state").textContent = `${t[el.stpState]} / ${t[simPhase]}`;
+
+      const meltStr = el.meltK !== null ? `${el.meltK} K` : "—";
+      const boilStr = el.boilK !== null ? `${el.boilK} K` : "—";
+      document.getElementById("ins-phase").textContent = `${meltStr} / ${boilStr}`;
+
+      document.getElementById("ins-en").textContent = el.en !== null ? el.en.toFixed(2) : "—";
+      document.getElementById("ins-radius").textContent = el.radius !== null ? `${el.radius} pm` : "—";
+      document.getElementById("ins-ox").textContent = el.ox;
+
+      document.getElementById("ins-desc").textContent = el.desc[state.lang];
+      document.getElementById("ins-app").textContent = el.app[state.lang];
+    }
+
+    function applyTranslations() {
+      const t = I18N[state.lang];
+      document.documentElement.lang = state.lang;
+      document.getElementById("ui-subtitle").textContent = t.subtitle;
+      document.getElementById("search-input").placeholder = t.searchPlaceholder;
+      document.getElementById("ui-temp-label").textContent = t.tempLabel;
+      document.getElementById("opt-block-all").textContent = t.blockAll;
+      document.getElementById("opt-state-all").textContent = t.stateAll;
+      document.getElementById("opt-state-solid").textContent = t.solid;
+      document.getElementById("opt-state-liquid").textContent = t.liquid;
+      document.getElementById("opt-state-gas").textContent = t.gas;
+      document.getElementById("opt-state-synthetic").textContent = t.synthetic;
+
+      document.getElementById("lbl-mass").textContent = t.mass;
+      document.getElementById("lbl-coords").textContent = t.coords;
+      document.getElementById("lbl-config").textContent = t.config;
+      document.getElementById("lbl-state").textContent = t.state;
+      document.getElementById("lbl-phase").textContent = t.phase;
+      document.getElementById("lbl-en").textContent = t.en;
+      document.getElementById("lbl-radius").textContent = t.radius;
+      document.getElementById("lbl-ox").textContent = t.ox;
+      document.getElementById("lbl-didactic").textContent = t.didactic;
+      document.getElementById("lbl-app").textContent = t.appLabel;
+      document.getElementById("lbl-orbitae").textContent = t.orbitae;
+      document.getElementById("lbl-github").textContent = t.github;
+      document.getElementById("lbl-epistemo-summary").textContent = t.epistemoSummary;
+      document.getElementById("epistemo-content").innerHTML = t.epistemoHtml;
+
+      renderCategoryChips();
+      renderTable();
+      renderInspector();
+    }
+
+    document.querySelectorAll("[data-lang]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.lang = btn.getAttribute("data-lang");
+        document.querySelectorAll("[data-lang]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        applyTranslations();
+      });
+    });
+
+    document.getElementById("btn-theme").addEventListener("click", () => {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", state.theme);
+    });
+
+    document.getElementById("search-input").addEventListener("input", (e) => {
+      state.search = e.target.value;
+      renderTable();
+    });
+
+    document.getElementById("block-filter").addEventListener("change", (e) => {
+      state.block = e.target.value;
+      renderTable();
+    });
+
+    document.getElementById("state-filter").addEventListener("change", (e) => {
+      state.stateFilter = e.target.value;
+      renderTable();
+    });
+
+    const tempSlider = document.getElementById("temp-slider");
+    const tempDisplay = document.getElementById("temp-display");
+    tempSlider.addEventListener("input", (e) => {
+      state.tempK = Number(e.target.value);
+      tempDisplay.textContent = `${state.tempK} K`;
+      renderTable();
+      renderInspector();
+    });
+
+    document.getElementById("btn-reset-temp").addEventListener("click", () => {
+      state.tempK = 298;
+      tempSlider.value = "298";
+      tempDisplay.textContent = "298 K";
+      renderTable();
+      renderInspector();
+    });
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", applyTranslations);
+    } else {
+      applyTranslations();
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+title: "Elementum Lab: Interactive IUPAC Periodic Table"
+message: "If you use this educational software, please cite it as below."
+type: software
+authors:
+  - family-names: "Sordo Martínez"
+    given-names: "Pedro"
+    alias: "MagoPredator"
+    email: "amurlaniakea@gmail.com"
+abstract: "Interactive educational laboratory of the IUPAC periodic table: 118 elements, thermal phase simulator (0 K - 6000 K), Bohr electron shells, dark/light theme and Spanish/English/French interface. Zero dependencies."
+keywords:
+  - periodic table
+  - IUPAC
+  - chemistry education
+  - Bohr model
+repository-code: "https://github.com/amurlaniakea/elementum-lab"
+url: "https://amurlaniakea.github.io/elementum-lab/"
+license: "AGPL-3.0-or-later"
+version: "1.0.0"
+date-released: "2026-12-17"

@@ -18,3 +18,11 @@ url: "https://amurlaniakea.github.io/elementum-lab/"
 license: "AGPL-3.0-or-later"
 version: "1.0.0"
 date-released: "2026-12-17"
+doi: "10.5281/zenodo.25344564"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25344565"
+    description: "DOI of version v1.0.0"
+  - type: doi
+    value: "10.5281/zenodo.25344564"
+    description: "Concept DOI (all versions, always resolves to the latest)"
